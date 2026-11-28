@@ -1,54 +1,156 @@
 <!doctype html>
-<html lang="he" dir="rtl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="description" content="IvritLM training dashboard"><title>IvritLM · מרכז אימון וניהול מודולים</title><link rel="stylesheet" href="./styles.css"></head>
+<html lang="he" dir="rtl">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="theme-color" content="#173f35">
+  <meta name="description" content="מרכז ניהול אחוד ליצירה, אימון ובדיקת מודלי שפה בעברית">
+  <title>IvritLM | מרכז ניהול</title>
+  <link rel="stylesheet" href="./styles.css">
+</head>
 <body>
-<header class="top"><a class="brand" href="./"><b>א</b><span><strong>IvritLM</strong><small>Hebrew Language Model</small></span></a><nav><a class="active" href="./">ניהול אימונים</a><a href="https://github.com/avtsye/IvritLM" target="_blank" rel="noreferrer">המאגר ↗</a><a href="https://github.com/avtsye/IvritLM/actions" target="_blank" rel="noreferrer">ריצות Actions ↗</a><a href="https://github.com/avtsye/IvritLM/blob/main/docs/TRAINING.he.md">עברית</a><a href="https://github.com/avtsye/IvritLM/blob/main/docs/TRAINING.md">English</a></nav></header>
-<main class="wrap">
-<section class="intro"><div><p class="eyebrow">TRAINING CONTROL CENTER</p><h1>ניהול אימונים</h1><p>הוספת טקסטים וקישורים, בניית קורפוס עברי, אימון מתמשך וניהול תוצרי המודל — במקום אחד.</p></div><span class="pill" id="service-status" role="status">בודק חיבור לשרת…</span></section>
-<section class="notice"><b>סביבת עבודה אחידה: נתונים ← קורפוס ← אימון ← מודל</b><p>אפשר להזין טקסט ישירות, להעלות קובץ טקסט או לסרוק אתר ציבורי. החומר עובר ניקוי ובדיקת עברית, נשמר כמועמד לקורפוס ב־Google Drive, ורק לאחר בדיקת זכויות ותוכן ואישור מפורש אפשר להפעיל אימון. בדיקת זכויות ותוכן מתבצעת לפני האימון; כל התהליך והיסטוריית הריצות מרוכזים בדף זה.</p></section>
-<section class="panel quick-guide">
-<div class="head"><div><p class="eyebrow">QUICK START / מדריך מהיר</p><h2>הגדרה ראשונית והפעלה</h2></div><small>מדריך</small></div>
-<ol>
-<li><b>מחברים את Google Drive פעם אחת:</b> מריצים <code>python scripts/google_drive_auth.py</code> ובוחרים בחלון את קובץ ה-OAuth מסוג Desktop app.</li>
-<li><b>מגדירים ארבעה GitHub Secrets:</b> מעתיקים את DRIVE_CLIENT_ID, DRIVE_CLIENT_SECRET, DRIVE_REFRESH_TOKEN ו-DRIVE_FOLDER_ID למסך Secrets של המאגר.</li>
-<li><b>מגדירים את שרת הניהול:</b> מוסיפים ב־Render את GH_TOKEN ואת ADMIN_KEY פעם אחת. בדף הניהול מזינים רק את סיסמת הניהול.</li>
-<li><b>מוסיפים חומר:</b> מדביקים טקסט, בוחרים קובץ TXT או מזינים קישור לאתר ציבורי.</li>
-<li><b>מאמנים ומייצאים:</b> בוחרים צעדי אימון ו־Batch size ומפעילים אימון והפקת GGUF.</li>
-</ol>
-<div class="guide-links"><a href="https://github.com/avtsye/IvritLM/blob/main/docs/TRAINING.he.md">המדריך המלא בעברית ↗</a><a href="https://github.com/avtsye/IvritLM/blob/main/docs/TRAINING.md">Full guide in English ↗</a></div>
-<p class="hint">נתקעת? אם קיבלת שגיאה בבחירת קובץ Google, אל תבחר token.json. צריך את קובץ ה-OAuth שהורדת מ-Google Cloud ושמו בדרך כלל מתחיל ב-client_secret_.</p>
-</section>
-<div class="grid">
-<section class="panel"><div class="head"><div><p class="eyebrow">01 / DATA SOURCE</p><h2>מקור נתונים חדש</h2></div><small>01</small></div>
-<form id="train-form"><label for="source-url">כתובת אתר או מאגר GitHub</label><input id="source-url" type="url" placeholder="https://github.com/owner/repository" required><p class="hint">מאגר ציבורי ב־GitHub או אתר HTTPS ציבורי. באתר: עד 500 עמודים ובעומק 5, תוך כיבוד robots.txt, מפת האתר ומגבלות זמן ונפח. הקורפוס יישמר כמועמד לאימון; יש לבדוק את הזכויות ואת התוכן לפני הפעלת אימון.</p>
-<label for="source-kind">סוג המקור</label><select id="source-kind"><option value="auto">זיהוי אוטומטי</option><option value="github">מאגר GitHub ציבורי</option><option value="web">אתר שלם (מפת אתר וקישורים פנימיים)</option></select>
-<div class="check"><input id="license-ack" type="checkbox" required><label for="license-ack">בדקתי שיש לי הרשאה להשתמש בתוכן למטרת אימון, ושהוא אינו פרטי או חסוי.</label></div>
-<div class="check"><input id="public-ack" type="checkbox" required><label for="public-ack">המקור ציבורי ואינו דורש התחברות, עוגיות או מפתח גישה.</label></div>
-<button id="submit-btn" type="submit"><span>סריקה ושמירת קורפוס לבדיקה</span><b>←</b></button><p id="form-message" role="status"></p></form></section>
-<aside class="panel"><div class="head"><div><p class="eyebrow">02 / CONNECTION</p><h2>חיבור לשרת הניהול</h2></div><small>02</small></div>
-<p class="copy">החיבור ל־GitHub מתבצע דרך שרת מאובטח. אסימון GitHub נשמר ב־Render כמשתנה סודי ואינו נשלח לדפדפן. כאן מזינים רק את סיסמת הניהול שהוגדרה ב־Render.</p>
-<label for="admin-key">סיסמת ניהול</label><input id="admin-key" type="password" placeholder="סיסמת הניהול שלך" autocomplete="current-password" spellcheck="false">
-<p class="hint">הסיסמה משמשת לאימות מול שרת הניהול בלבד. היא אינה אסימון GitHub. אפשר לנתק את החיבור ולנקות אותה מהזיכרון.</p>
-<div class="token-actions"><button type="button" id="clear-key" class="secondary">ניתוק וניקוי סיסמה</button><a href="https://dashboard.render.com" target="_blank" rel="noreferrer">פתיחת Render ↗</a></div>
-<div class="permissions"><b>הגדרה חד־פעמית ב־Render</b><ul><li>GH_TOKEN — אסימון GitHub עם Actions: Read and write למאגר IvritLM בלבד</li><li>ADMIN_KEY — סיסמת ניהול חזקה משלך</li><li>לאחר השמירה, הדף יוכל להפעיל Workflows ולהציג ריצות בלי לחשוף את האסימון</li></ul></div><div class="permissions" style="margin-top:14px"><b>חיבור Google Drive</b><p>החיבור מתבצע פעם אחת מהמחשב שלך באמצעות Google OAuth. לאחר מכן מוסיפים ארבעה GitHub Actions Secrets; דף הניהול אינו קורא או מציג את פרטי ההתחברות.</p><a href="https://github.com/avtsye/IvritLM/blob/main/docs/TRAINING.md#connect-ivritlm-to-your-google-drive-one-time" target="_blank" rel="noreferrer">פתיחת מדריך חיבור ל־Drive ↗</a></div></aside></div>
-<section class="panel paste" id="text-ingestion"><div class="head"><div><p class="eyebrow">02 / ADD TRAINING TEXT</p><h2>הוספת טקסט ישירות למאגר</h2></div><small>טקסט / TXT</small></div>
-<form id="text-form"><label for="training-text">הדבק כאן טקסט בעברית</label><textarea id="training-text" rows="8" maxlength="40000" placeholder="הדבק טקסט בעברית כאן… (עד 40,000 תווים)" required></textarea>
-<div class="file-row"><label for="text-file">או בחר קובץ TXT מהמחשב</label><input id="text-file" type="file" accept=".txt,text/plain"></div>
-<p class="hint">אפשר להדביק טקסט או לטעון קובץ TXT. בשלב זה מגבלת ההזנה הישירה היא 40,000 תווים לריצה. הטקסט יישלח ל־GitHub Actions, יעבור בדיקת עברית ויישמר ב־Google Drive כקורפוס חדש.</p>
-<div class="check"><input id="text-license-ack" type="checkbox" required><label for="text-license-ack">יש לי הרשאה להשתמש בטקסט הזה לאימון המודל, והוא אינו פרטי או חסוי.</label></div>
-<button id="text-submit-btn" type="submit"><span>שמירת הטקסט במאגר האימון</span><b>←</b></button><p id="text-message" role="status"></p></form></section>
-<section class="panel pretrain"><div class="head"><div><p class="eyebrow">03 / MODEL TRAINING</p><h2>הפעלת אימון מתמשך</h2></div><small>02</small></div>
-<form id="pretrain-form"><label for="corpus-path">נתיב לקובץ קורפוס מאושר במאגר</label><input id="corpus-path" type="text" placeholder="ריק = שימוש בקורפוס האחרון שנשמר ב-Drive"><p class="hint">אפשר להשאיר ריק כדי להשתמש בקורפוס האחרון שנוצר מתהליך קליטת המקורות ב-Drive. לחלופין, אפשר לציין נתיב יחסי לקובץ TXT שכבר נמצא במאגר הציבורי.</p>
-<div class="training-fields"><div><label for="training-steps">צעדי אימון נוספים</label><input id="training-steps" type="number" min="1" max="1000" value="100" required></div><div><label for="batch-size">Batch size</label><input id="batch-size" type="number" min="1" max="16" value="4" required></div></div>
-<div class="check"><input id="corpus-approved" type="checkbox" required><label for="corpus-approved">בדקתי את זכויות המקור ואת תוכן הקורפוס, ואני מאשר להשתמש בו לאימון.</label></div>
-<p class="hint">האימון ימשיך מה־checkpoint האחרון ב־Drive. בסיום תישמר גרסת checkpoint חדשה וייוצר קובץ GGUF. נדרשים סודות Google Drive המפורטים במדריך.</p>
-<button id="pretrain-btn" type="submit"><span>הפעלת אימון והפקת GGUF</span><b>←</b></button><p id="pretrain-message" role="status"></p></form></section>
-<section class="panel chat-panel" id="chat-tuning"><div class="head"><div><p class="eyebrow">04 / CONVERSATION TRAINING</p><h2>אימון יכולת שיחה</h2></div><small>JSONL</small></div>
-<form id="chat-form"><label for="chat-jsonl">דוגמאות שיחה בעברית — שורה אחת לכל שיחה</label><textarea id="chat-jsonl" rows="9" maxlength="60000" dir="ltr" spellcheck="false" placeholder='{"messages":[{"role":"user","content":"שלום, מה שלומך?"},{"role":"assistant","content":"שלום! אני כאן כדי לעזור."}]}' required></textarea>
-<p class="hint">כל שורה היא אובייקט JSON עם מערך messages. התפקידים המותרים: system, user, assistant; השיחה חייבת להסתיים בתשובת assistant. מומלץ להוסיף מאות ואלפי דוגמאות איכותיות ומגוונות. המערכת מחשבת loss רק על תשובות assistant, ולא על הודעות המשתמש או כותרות התפקיד. נדרש checkpoint קיים.</p>
-<div class="check"><input id="chat-data-approved" type="checkbox" required><label for="chat-data-approved">יש לי הרשאה להשתמש בדוגמאות השיחה לאימון, והן אינן מכילות מידע פרטי או חסוי.</label></div>
-<div class="training-fields"><div><label for="chat-steps">צעדי אימון</label><input id="chat-steps" type="number" min="1" max="1000" value="100" required></div><div><label for="chat-batch">Batch size</label><input id="chat-batch" type="number" min="1" max="16" value="4" required></div></div>
-<p class="hint">נדרש אימון בסיסי קודם. בסיום נשמר checkpoint מעודכן ונוצר GGUF חדש ב־Google Drive.</p>
-<button id="chat-submit-btn" type="submit"><span>אימון שיחות ויצירת GGUF</span><b>←</b></button><p id="chat-message" role="status"></p></form></section>
-<section class="panel runs"><div class="head"><div><p class="eyebrow">04 / ACTIVITY</p><h2>ריצות אחרונות</h2></div><button id="refresh-runs" class="secondary" type="button">רענון ↻</button></div><div id="runs"><p class="empty">הזן סיסמת ניהול ולחץ על רענון כדי להציג ריצות.</p></div></section>
-<footer><span>IvritLM · Hebrew language model research</span><span><a href="https://github.com/avtsye/IvritLM/blob/main/docs/TRAINING.md">מדריך אימון</a> · <a href="https://github.com/avtsye/IvritLM/blob/main/docs/DATA_POLICY.md">מדיניות נתונים</a></span></footer>
-</main><script src="./app.js" defer></script></body></html>
+<header class="topbar">
+  <a class="brand" href="#overview" aria-label="IvritLM - ראשי">
+    <span class="brand-mark">א</span><span><strong>IvritLM</strong><small>מרכז פיתוח מודלי שפה בעברית</small></span>
+  </a>
+  <nav class="top-links" aria-label="קישורים">
+    <a href="https://github.com/avtsye/IvritLM" target="_blank" rel="noreferrer">מאגר הקוד</a>
+    <a href="https://github.com/avtsye/IvritLM/actions" target="_blank" rel="noreferrer">פעילות וריצות</a>
+    <a href="https://github.com/avtsye/IvritLM/blob/main/docs/TRAINING.he.md" target="_blank" rel="noreferrer">מדריך הפעלה</a>
+  </nav>
+  <span class="service-pill" id="service-status" role="status"><i></i> בודק חיבור…</span>
+</header>
+<div class="shell">
+  <aside class="sidebar">
+    <div class="side-caption">סביבת עבודה</div>
+    <a class="side-link active" href="#overview"><span>⌂</span> תמונת מצב</a>
+    <a class="side-link" href="#sources"><span>＋</span> איסוף נתונים</a>
+    <a class="side-link" href="#corpus"><span>▤</span> מאגרי אימון</a>
+    <a class="side-link" href="#training"><span>↗</span> אימון המודל</a>
+    <a class="side-link" href="#models"><span>◈</span> מודלים וגרסאות</a>
+    <a class="side-link" href="#activity"><span>◷</span> פעילות וריצות</a>
+    <div class="sidebar-bottom">
+      <div class="side-caption">חיבור מאובטח</div>
+      <label for="admin-key">סיסמת ניהול</label>
+      <input id="admin-key" type="password" placeholder="ADMIN_KEY" autocomplete="current-password" spellcheck="false">
+      <button type="button" id="refresh-runs" class="button button-quiet button-full">בדיקת חיבור ורענון</button>
+      <button type="button" id="clear-key" class="text-button">ניתוק וניקוי סיסמה</button>
+      <p>אסימון GitHub נשמר ב־Render בלבד. אין להדביק אותו כאן.</p>
+    </div>
+  </aside>
+  <main class="main">
+    <section id="overview" class="page-section">
+      <div class="page-heading">
+        <div><div class="eyebrow">IVRITLM / CONTROL CENTER</div><h1>מרכז ניהול המודל</h1><p>כל שלבי העבודה במקום אחד — ממקור הנתונים ועד מודל שניתן להריץ.</p></div>
+        <a class="button button-outline" href="https://dashboard.render.com/web/srv-dc5h9gh5efls73fhjsl0" target="_blank" rel="noreferrer">הגדרות שרת ↗</a>
+      </div>
+      <div class="stat-grid">
+        <article class="stat-card"><span>מצב שרת הניהול</span><strong id="stat-service">בודק…</strong><small>Render API</small></article>
+        <article class="stat-card"><span>ריצות אחרונות</span><strong id="stat-runs">—</strong><small>GitHub Actions</small></article>
+        <article class="stat-card"><span>ריצות פעילות</span><strong id="stat-active">—</strong><small>אימון או איסוף בתהליך</small></article>
+        <article class="stat-card"><span>מודל מאומת</span><strong id="stat-model">טרם אומת</strong><small>דורש בדיקת טעינה והרצה</small></article>
+      </div>
+      <article class="card welcome-card">
+        <div><div class="eyebrow">תהליך עבודה</div><h2>מה תרצה לעשות?</h2><p>מומלץ להתקדם לפי הסדר. איסוף מידע אינו מפעיל אימון אוטומטית — תחילה בודקים את החומר ומאשרים אותו.</p></div>
+        <div class="workflow-steps">
+          <a href="#sources"><b>01</b><span><strong>איסוף מידע</strong><small>אתר, מאגר או טקסט</small></span></a>
+          <a href="#corpus"><b>02</b><span><strong>בדיקת המאגר</strong><small>בדיקת תוכן והרשאות</small></span></a>
+          <a href="#training"><b>03</b><span><strong>אימון</strong><small>אימון שפה או שיחה</small></span></a>
+          <a href="#models"><b>04</b><span><strong>בדיקת המודל</strong><small>ייצוא, טעינה ותוצר</small></span></a>
+        </div>
+      </article>
+      <article class="card setup-card">
+        <div class="card-heading"><div><div class="eyebrow">SETUP</div><h2>הגדרה חד־פעמית</h2></div><span class="tag">נדרש לפני ההפעלה</span></div>
+        <div class="setup-grid">
+          <div><b>1. שרת ניהול ב־Render</b><p>הגדר משתני סביבה GH_TOKEN ו־ADMIN_KEY. ל־GH_TOKEN נדרשת הרשאת Actions: Read and write למאגר IvritLM.</p></div>
+          <div><b>2. Google Drive</b><p>הוסף ב־GitHub Secrets את DRIVE_CLIENT_ID, DRIVE_CLIENT_SECRET, DRIVE_REFRESH_TOKEN ו־DRIVE_FOLDER_ID.</p></div>
+          <div><b>3. אימות</b><p>הזן כאן את ADMIN_KEY ולחץ על בדיקת חיבור. לאחר מכן אפשר להפעיל תהליכים.</p></div>
+        </div>
+        <a href="https://github.com/avtsye/IvritLM/blob/main/docs/TRAINING.he.md" target="_blank" rel="noreferrer">למדריך המלא בעברית ↗</a>
+      </article>
+    </section>
+
+    <section id="sources" class="page-section">
+      <div class="section-heading"><div><div class="eyebrow">01 / SOURCE INTAKE</div><h2>איסוף נתונים</h2><p>הוסף מקור ציבורי או טקסט. המערכת תכין מועמד לקורפוס ותשמור אותו ב־Drive.</p></div></div>
+      <div class="content-grid">
+        <article class="card">
+          <div class="card-heading"><div><h3>סריקת אתר או מאגר GitHub</h3><p>איסוף אוטומטי של חומר עברי ממקור ציבורי.</p></div><span class="number">01</span></div>
+          <form id="train-form">
+            <label for="source-url">כתובת המקור</label><input id="source-url" type="url" placeholder="https://example.org או https://github.com/owner/repository" required>
+            <label for="source-kind">סוג המקור</label><select id="source-kind"><option value="auto">זיהוי אוטומטי</option><option value="github">מאגר GitHub ציבורי</option><option value="web">אתר אינטרנט ציבורי</option></select>
+            <div class="field-note">באתר: עד 500 עמודים ובעומק 5, בכפוף ל־robots.txt ולמגבלות סריקה. אין להזין מקור שדורש התחברות.</div>
+            <div class="check"><input id="license-ack" type="checkbox" required><label for="license-ack">בדקתי שיש לי הרשאה להשתמש בתוכן למטרת אימון.</label></div>
+            <div class="check"><input id="public-ack" type="checkbox" required><label for="public-ack">המקור ציבורי ואינו מכיל מידע פרטי או חסוי.</label></div>
+            <button id="submit-btn" class="button button-primary button-full" type="submit"><span>סריקה ושמירת מועמד לקורפוס</span><b>←</b></button><p id="form-message" class="form-message" role="status"></p>
+          </form>
+        </article>
+        <article class="card">
+          <div class="card-heading"><div><h3>הוספת טקסט או קובץ</h3><p>הזנה ידנית של חומר שיש לך הרשאה להשתמש בו.</p></div><span class="number">02</span></div>
+          <form id="text-form">
+            <label for="training-text">טקסט בעברית</label><textarea id="training-text" rows="8" maxlength="40000" placeholder="הדבק כאן לפחות 100 תווים ועד 40,000 תווים…"></textarea>
+            <div class="file-picker"><label for="text-file">או טעינת קובץ TXT</label><input id="text-file" type="file" accept=".txt,text/plain"></div>
+            <div class="field-note">קובץ עד 5 MiB. ניתן לטעון קובץ, לבדוק את הטקסט ולשלוח אותו כמאגר חדש.</div>
+            <div class="check"><input id="text-license-ack" type="checkbox" required><label for="text-license-ack">יש לי הרשאה להשתמש בטקסט לאימון והוא אינו פרטי או חסוי.</label></div>
+            <button id="text-submit-btn" class="button button-primary button-full" type="submit"><span>שמירת הטקסט במאגר</span><b>←</b></button><p id="text-message" class="form-message" role="status"></p>
+          </form>
+        </article>
+      </div>
+    </section>
+
+    <section id="corpus" class="page-section">
+      <div class="section-heading"><div><div class="eyebrow">02 / CORPUS REVIEW</div><h2>בדיקת מאגרי אימון</h2><p>כל קליטה יוצרת מועמד חדש. יש לעיין בתוצרי הריצה ולבדוק את התוכן לפני אישור האימון.</p></div></div>
+      <article class="card review-card">
+        <div class="review-icon">✓</div><div><h3>אישור לפני אימון</h3><p>פתח את תוצרי הריצה האחרונה באזור הפעילות, בדוק את הקובץ corpus.txt ואת manifest המקורות, ורק אז סמן את האישור במסך האימון. האישור אינו מחליף בדיקת זכויות עצמאית.</p></div>
+        <a href="https://github.com/avtsye/IvritLM/actions" target="_blank" rel="noreferrer">פתיחת תוצרי הריצות ↗</a>
+      </article>
+      <article class="card info-card"><h3>מה נבדק אוטומטית?</h3><ul><li>סינון טקסט עם שיעור מינימלי של אותיות עבריות.</li><li>הסרת תכני HTML שאינם טקסט עיקרי.</li><li>מניעת כפילויות בתוך אצוות האיסוף ובין אצוות.</li><li>תיעוד כתובת המקור וחתימת הקורפוס.</li></ul><p class="warning-text">אין עדיין עורך קורפוס בדפדפן או תצוגה מקדימה ישירה של קובצי Drive. בדיקת התוכן נעשית דרך תוצרי GitHub Actions.</p></article>
+    </section>
+
+    <section id="training" class="page-section">
+      <div class="section-heading"><div><div class="eyebrow">03 / TRAINING</div><h2>אימון המודל</h2><p>בחר אימון שפה בסיסי או התאמת שיחה. אימון שיחה מחייב checkpoint קודם.</p></div></div>
+      <div class="content-grid">
+        <article class="card">
+          <div class="card-heading"><div><h3>אימון שפה מתמשך</h3><p>ממשיך מה־checkpoint האחרון ב־Drive, אם קיים.</p></div><span class="number">A</span></div>
+          <form id="pretrain-form">
+            <label for="corpus-path">נתיב לקובץ TXT במאגר (לא חובה)</label><input id="corpus-path" type="text" placeholder="ריק = הקורפוס האחרון ב־Drive">
+            <div class="field-note">אם השארת ריק, ישוחזר הקורפוס האחרון שנשמר ב־Google Drive.</div>
+            <div class="two-fields"><div><label for="training-steps">צעדי אימון</label><input id="training-steps" type="number" min="1" max="1000" value="100" required></div><div><label for="batch-size">Batch size</label><input id="batch-size" type="number" min="1" max="16" value="4" required></div></div>
+            <div class="check"><input id="corpus-approved" type="checkbox" required><label for="corpus-approved">בדקתי את הקורפוס ואת זכויות השימוש ואני מאשר אימון.</label></div>
+            <button id="pretrain-btn" class="button button-primary button-full" type="submit"><span>הפעלת אימון</span><b>←</b></button><p id="pretrain-message" class="form-message" role="status"></p>
+          </form>
+        </article>
+        <article class="card">
+          <div class="card-heading"><div><h3>התאמת יכולת שיחה</h3><p>אימון מודל קיים על דוגמאות user/assistant.</p></div><span class="number">B</span></div>
+          <form id="chat-form">
+            <label for="chat-jsonl">דוגמאות שיחה בפורמט JSONL</label><textarea id="chat-jsonl" rows="8" maxlength="60000" dir="ltr" spellcheck="false" placeholder='{"messages":[{"role":"user","content":"שלום"},{"role":"assistant","content":"שלום! כיצד אוכל לעזור?"}]}'></textarea>
+            <div class="field-note">שורה אחת לכל שיחה. תפקידים מותרים: system, user, assistant. כל שיחה מסתיימת בתשובת assistant. עד 60,000 תווים.</div>
+            <div class="two-fields"><div><label for="chat-steps">צעדי אימון</label><input id="chat-steps" type="number" min="1" max="1000" value="100" required></div><div><label for="chat-batch">Batch size</label><input id="chat-batch" type="number" min="1" max="16" value="4" required></div></div>
+            <div class="check"><input id="chat-data-approved" type="checkbox" required><label for="chat-data-approved">יש לי הרשאה להשתמש בדוגמאות השיחה והן אינן מכילות מידע פרטי.</label></div>
+            <button id="chat-submit-btn" class="button button-primary button-full" type="submit"><span>הפעלת אימון שיחה</span><b>←</b></button><p id="chat-message" class="form-message" role="status"></p>
+          </form>
+        </article>
+      </div>
+      <article class="card caution-card"><b>הערה חשובה על איכות המודל</b><p>האימון הנוכחי מבוסס על Transformer קטן שאומן מאתחול אקראי וטוקנייזר UTF-8 byte. אימון מוצלח אינו מבטיח מודל שיחה איכותי; נדרשים קורפוס גדול, הערכה מסודרת ואימון בהיקף מתאים.</p></article>
+    </section>
+
+    <section id="models" class="page-section">
+      <div class="section-heading"><div><div class="eyebrow">04 / MODEL REGISTRY</div><h2>מודלים וגרסאות</h2><p>מעקב אחר תוצרי המודל ואימות שהקובץ אכן נטען במנוע ההרצה.</p></div></div>
+      <div class="content-grid">
+        <article class="card model-card"><div class="model-symbol">GGUF</div><h3>ייצוא מודל</h3><p>תהליכי האימון מייצאים checkpoint, קובץ GGUF, מדדים ומניפסט. ה־GGUF מועלה ל־Google Drive רק לאחר בדיקת טעינה ויצירת פלט ב־llama.cpp.</p><a href="https://drive.google.com/drive/u/0/" target="_blank" rel="noreferrer">פתיחת Google Drive ↗</a></article>
+        <article class="card model-card"><div class="model-symbol">CPU</div><h3>בדיקת הרצה</h3><p>בדיקת Smoke Test טוענת מודל שנוצר ומבקשת יצירת טקסט קצר. הצלחת הייצוא בלבד אינה נחשבת לאימות.</p><a href="https://github.com/avtsye/IvritLM/actions/workflows/smoke-train.yml" target="_blank" rel="noreferrer">ריצת בדיקת GGUF ↗</a></article>
+      </div>
+      <article class="card"><h3>סטטוס אמינות</h3><p id="model-validation-state" class="validation-state">לא התקבלה עדיין הוכחה עדכנית לטעינת מודל ולהרצת יצירת טקסט.</p><p class="field-note">רשימת מודלים מתוך Google Drive ותצוגת מדדים בתוך הדפדפן עדיין אינן מחוברות. קישורי התוצרים זמינים דרך ריצות GitHub Actions.</p></article>
+    </section>
+
+    <section id="activity" class="page-section">
+      <div class="section-heading"><div><div class="eyebrow">05 / OPERATIONS</div><h2>פעילות וריצות</h2><p>מצב תהליכי האיסוף והאימון, תוצאותיהם וקישורים ליומנים ולתוצרים.</p></div><button id="refresh-runs-secondary" class="button button-outline" type="button">רענון ↻</button></div>
+      <article class="card">
+        <div class="activity-summary"><span id="activity-summary">יש להתחבר כדי להציג את פעילות המאגר.</span><a href="https://github.com/avtsye/IvritLM/actions" target="_blank" rel="noreferrer">כל הריצות ב־GitHub ↗</a></div>
+        <div id="runs"><p class="empty">הזן סיסמת ניהול ולחץ על בדיקת חיבור ורענון.</p></div>
+      </article>
+    </section>
+    <footer><span>IvritLM · מרכז ניהול מודלי שפה</span><span><a href="https://github.com/avtsye/IvritLM/blob/main/docs/TRAINING.he.md">מדריך בעברית</a> · <a href="https://github.com/avtsye/IvritLM/blob/main/docs/TRAINING.md">English</a></span></footer>
+  </main>
+</div>
+<script src="./app.js" defer></script>
+</body></html>
