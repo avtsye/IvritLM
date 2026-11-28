@@ -5,6 +5,7 @@ import server
 
 def client(monkeypatch):
     monkeypatch.setattr(server, "GH_TOKEN", "test-github-token")
+    server._dispatch_events.clear()
     return server.app.test_client()
 
 
@@ -14,7 +15,6 @@ def test_health_does_not_expose_secrets(monkeypatch):
     assert response.status_code == 200
     body = response.get_json()
     assert body["configured"] is True
-    assert "test-admin-key" not in response.get_data(as_text=True)
     assert "test-github-token" not in response.get_data(as_text=True)
 
 
@@ -32,8 +32,7 @@ def test_dispatch_rejects_unknown_workflow(monkeypatch):
 
 def test_dispatch_rejects_extra_input_fields(monkeypatch):
     c = client(monkeypatch)
-    response = c.post("/api/dispatch", headers={"X-Admin-Key": "test-admin-key"},
-                      json={"workflow": "pretrain.yml", "inputs": {
+    response = c.post("/api/dispatch", json={"workflow": "pretrain.yml", "inputs": {
                           "corpus_path": "", "data_approved": "yes", "steps": "10",
                           "batch_size": "2", "unexpected": "value"}})
     assert response.status_code == 400
@@ -41,8 +40,7 @@ def test_dispatch_rejects_extra_input_fields(monkeypatch):
 
 def test_dispatch_rejects_invalid_corpus_path(monkeypatch):
     c = client(monkeypatch)
-    response = c.post("/api/dispatch", headers={"X-Admin-Key": "test-admin-key"},
-                      json={"workflow": "pretrain.yml", "inputs": {
+    response = c.post("/api/dispatch", json={"workflow": "pretrain.yml", "inputs": {
                           "corpus_path": "../private.txt", "data_approved": "yes",
                           "steps": "10", "batch_size": "2", "module_id": "default",
                           "module_name": "IvritLM", "context_length": "128",
@@ -54,8 +52,7 @@ def test_dispatch_accepts_valid_pretrain_and_calls_github(monkeypatch):
     c = client(monkeypatch)
     calls = []
     monkeypatch.setattr(server, "github", lambda *args: (calls.append(args) or ({}, None)))
-    response = c.post("/api/dispatch", headers={"X-Admin-Key": "test-admin-key"},
-                      json={"workflow": "pretrain.yml", "inputs": {
+    response = c.post("/api/dispatch", json={"workflow": "pretrain.yml", "inputs": {
                           "corpus_path": "", "data_approved": "yes", "steps": "10",
                           "batch_size": "2", "module_id": "default", "module_name": "IvritLM",
                           "context_length": "128", "d_model": "128", "layers": "4", "heads": "4"}})
@@ -83,8 +80,7 @@ def test_cors_preflight_is_limited_to_raw_githack(monkeypatch):
 
 def test_dispatch_rejects_invalid_module_id(monkeypatch):
     c = client(monkeypatch)
-    response = c.post("/api/dispatch", headers={"X-Admin-Key": "test-admin-key"},
-                      json={"workflow": "pretrain.yml", "inputs": {
+    response = c.post("/api/dispatch", json={"workflow": "pretrain.yml", "inputs": {
                           "corpus_path": "", "data_approved": "yes", "steps": "10",
                           "batch_size": "2", "module_id": "../other", "module_name": "bad",
                           "context_length": "128", "d_model": "128", "layers": "4", "heads": "4"}})
@@ -95,8 +91,7 @@ def test_dispatch_accepts_new_module_id(monkeypatch):
     c = client(monkeypatch)
     calls = []
     monkeypatch.setattr(server, "github", lambda *args: (calls.append(args) or ({}, None)))
-    response = c.post("/api/dispatch", headers={"X-Admin-Key": "test-admin-key"},
-                      json={"workflow": "pretrain.yml", "inputs": {
+    response = c.post("/api/dispatch", json={"workflow": "pretrain.yml", "inputs": {
                           "corpus_path": "", "data_approved": "yes", "steps": "10",
                           "batch_size": "2", "module_id": "hebrew-assistant",
                           "module_name": "Hebrew Assistant", "context_length": "256",
@@ -109,8 +104,7 @@ def test_dispatch_accepts_new_module_id(monkeypatch):
 
 def test_dispatch_rejects_incompatible_architecture(monkeypatch):
     c = client(monkeypatch)
-    response = c.post("/api/dispatch", headers={"X-Admin-Key": "test-admin-key"},
-                      json={"workflow": "pretrain.yml", "inputs": {
+    response = c.post("/api/dispatch", json={"workflow": "pretrain.yml", "inputs": {
                           "corpus_path": "", "data_approved": "yes", "steps": "10",
                           "batch_size": "2", "module_id": "tiny-model", "module_name": "Tiny",
                           "context_length": "128", "d_model": "130", "layers": "4", "heads": "8"}})
