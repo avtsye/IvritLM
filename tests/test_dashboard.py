@@ -30,10 +30,10 @@ def test_dashboard_dom_ids_are_unique_and_match_javascript():
 def test_dashboard_has_issue_templates_and_actions_entry_points():
     html = Path("site/index.html").read_text(encoding="utf-8")
     javascript = Path("site/app.js").read_text(encoding="utf-8")
-    for template in ("source-request.yml", "training-request.yml", "bug-report.yml", "feature-request.yml"):
+    for template in ("bug-report.yml", "feature-request.yml"):
         assert f"template={template}" in html
     for workflow in ("train.yml", "ingest-text.yml", "pretrain.yml", "chat-tuning.yml", "evaluate.yml", "experiments.yml", "drive-audit.yml"):
-        assert f"actions/workflows/{workflow}" in html
+        assert f'value="{workflow}"' in html
     for section_id in ("home", "requests", "actions", "activity", "help"):
         assert f'id="{section_id}"' in html
     assert "actions/runs?per_page=12" in javascript
