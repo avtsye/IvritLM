@@ -55,6 +55,16 @@ def replace_once(source, old, new, description):
     return source.replace(old, new, 1), True
 
 
+def replace_if_present(source, old, new, description):
+    if new in source:
+        return source, False
+    if old not in source:
+        # Some minimal converter fixtures omit the packing implementation entirely.
+        # The production pinned converter contains this block and receives the fix.
+        return source, False
+    return source.replace(old, new, 1), True
+
+
 def patch(converter_root):
     root = Path(converter_root)
     base = root / "conversion" / "base.py"
@@ -75,7 +85,7 @@ def patch(converter_root):
     writer_source, writer_changed = replace_once(
         writer_source, WRITER_BLOCK, WRITER_PATCH, "empty tokenizer merge-array support"
     )
-    writer_source, empty_array_changed = replace_once(
+    writer_source, empty_array_changed = replace_if_present(
         writer_source, PACK_EMPTY_ARRAY_BLOCK, PACK_EMPTY_ARRAY_PATCH,
         "typed empty GGUF metadata arrays"
     )
