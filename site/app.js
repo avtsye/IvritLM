@@ -250,7 +250,8 @@
     }
     const steps = Number($("training-steps").value);
     const batchSize = Number($("batch-size").value);
-    const accumulation = Number($("gradient-accumulation").value);\n    const mixedPrecision = $("mixed-precision").value;
+    const accumulation = Number($("gradient-accumulation").value);
+    const mixedPrecision = $("mixed-precision").value;
     if (corpusPath && (!/^[A-Za-z0-9._/-]+\.txt$/.test(corpusPath) || corpusPath.startsWith("/") || corpusPath.split("/").includes(".."))) {
       sayPretrain("אם מציינים נתיב, יש להזין נתיב יחסי לקובץ TXT ללא '..'. אפשר להשאיר ריק לשימוש בקורפוס האחרון ב-Drive.", true);
       return;
