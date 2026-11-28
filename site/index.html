@@ -27,25 +27,25 @@
     <a class="side-link" href="#sources"><span>＋</span> איסוף נתונים</a>
     <a class="side-link" href="#corpus"><span>▤</span> מאגרי אימון</a>
     <a class="side-link" href="#training"><span>↗</span> אימון המודל</a>
-    <a class="side-link" href="#models"><span>◈</span> מודלים וגרסאות</a>
+    <a class="side-link" href="#models"><span>◈</span> מודלים וגרסאות</a>\n    <a class="side-link" href="#evaluation"><span>✓</span> מעבדת הערכה</a>\n    <a class="side-link" href="#experiments"><span>⚗</span> ניסויים והשוואות</a>
     <a class="side-link" href="#activity"><span>◷</span> פעילות וריצות</a>
     <div class="sidebar-bottom">
-      <div class="side-caption">סביבת עבודה פתוחה</div>
+      <div class="side-caption">חיבור ישיר ל־GitHub</div>
       <button type="button" id="refresh-runs" class="button button-quiet button-full">רענון נתונים וריצות ↻</button>
-      <p>אין צורך בחשבון, סיסמה או קוד כדי להשתמש בלוח.</p>
+      <p>הלוח סטטי; הפעלת Workflows ואישורם מתבצעים בחשבון GitHub שלך.</p>
     </div>
   </aside>
   <main class="main">
     <section id="overview" class="page-section">
       <div class="page-heading">
         <div><div class="eyebrow">IVRITLM / CONTROL CENTER</div><h1>מרכז ניהול המודל</h1><p>כל שלבי העבודה במקום אחד — ממקור הנתונים ועד מודל שניתן להריץ.</p></div>
-        <a class="button button-outline" href="https://dashboard.render.com/web/srv-dc5h9gh5efls73fhjsl0" target="_blank" rel="noreferrer">הגדרות שרת ↗</a>
+        <a class="button button-outline" href="https://github.com/avtsye/IvritLM/actions" target="_blank" rel="noreferrer">ניהול ריצות ב־GitHub ↗</a>
       </div>
       <div class="stat-grid">
-        <article class="stat-card"><span>מצב שרת הניהול</span><strong id="stat-service">בודק…</strong><small>Render API</small></article>
+        <article class="stat-card"><span>חיבור למאגר</span><strong id="stat-service">בודק…</strong><small>GitHub Actions API</small></article>
         <article class="stat-card"><span>ריצות אחרונות</span><strong id="stat-runs">—</strong><small>GitHub Actions</small></article>
         <article class="stat-card"><span>ריצות פעילות</span><strong id="stat-active">—</strong><small>אימון או איסוף בתהליך</small></article>
-        <article class="stat-card"><span>בדיקת GGUF אחרונה</span><strong id="stat-model">טרם אומת</strong><small>תוצאת Smoke Test מהיסטוריית הריצות</small></article>
+        <article class="stat-card"><span>אימות מודל אחרון</span><strong id="stat-model">טרם אומת</strong><small>ריצת אימון וטעינת GGUF</small></article>
       </div>
       <article class="card welcome-card">
         <div><div class="eyebrow">תהליך עבודה</div><h2>מה תרצה לעשות?</h2><p>מומלץ להתקדם לפי הסדר. איסוף מידע אינו מפעיל אימון אוטומטית — תחילה בודקים את החומר ומאשרים אותו.</p></div>
@@ -119,7 +119,7 @@
             </div>
             <div class="field-note">הגדרות שמרניות להרצה על CPU. הרוחב חייב להתחלק במספר הראשים. כדי לשנות ארכיטקטורה, צור מזהה מודול חדש.</div>
             <label for="corpus-path">נתיב לקובץ TXT במאגר (לא חובה)</label><input id="corpus-path" type="text" placeholder="ריק = הקורפוס האחרון ב־Drive">
-            <div class="field-note">אם השארת ריק, ישוחזר הקורפוס האחרון שנשמר ב־Google Drive.</div>
+            <div class="field-note">בכל ריצה נסרקת מחדש כל תיקיית Drive המוגדרת, כולל תתי־תיקיות וקובצי טקסט נתמכים. TXT זה מצטרף אליה ואינו מחליף אותה.</div>
             <div class="two-fields"><div><label for="training-steps">צעדי אימון</label><input id="training-steps" type="number" min="1" max="1000" value="100" required></div><div><label for="batch-size">Batch size</label><input id="batch-size" type="number" min="1" max="16" value="4" required></div></div>
             <div class="check"><input id="corpus-approved" type="checkbox" required><label for="corpus-approved">בדקתי את הקורפוס ואת זכויות השימוש ואני מאשר אימון.</label></div>
             <button id="pretrain-btn" class="button button-primary button-full" type="submit"><span>הפעלת אימון</span><b>←</b></button><p id="pretrain-message" class="form-message" role="status"></p>
@@ -138,7 +138,7 @@
           </form>
         </article>
       </div>
-      <article class="card caution-card"><b>הערה חשובה על איכות המודל</b><p>האימון הנוכחי מבוסס על Transformer קטן שאומן מאתחול אקראי וטוקנייזר UTF-8 byte. אימון מוצלח אינו מבטיח מודל שיחה איכותי; נדרשים קורפוס גדול, הערכה מסודרת ואימון בהיקף מתאים.</p></article>
+      <article class="card caution-card"><b>הערה חשובה על איכות המודל</b><p>האימון הנוכחי מבוסס על Transformer קטן שאומן מאתחול אקראי וטוקנייזר UTF-8 byte. אימון מוצלח אינו מבטיח מודל שיחה איכותי. בדיקת holdout אוטומטית מודדת כעת חיזוי byte, אך אינה תחליף למבחני הבנת שפה ושיחה.</p></article>
     </section>
 
     <section id="models" class="page-section">
@@ -150,14 +150,14 @@
       <article class="card"><h3>סטטוס אמינות</h3><p id="model-validation-state" class="validation-state">לא התקבלה עדיין הוכחה עדכנית לטעינת מודל ולהרצת יצירת טקסט.</p><p class="field-note">רשימת מודלים מתוך Google Drive ותצוגת מדדים בתוך הדפדפן עדיין אינן מחוברות. קישורי התוצרים זמינים דרך ריצות GitHub Actions.</p></article>
     </section>
 
-    <section id="activity" class="page-section">
+    <section id="evaluation" class="page-section">\n      <div class="section-heading"><div><div class="eyebrow">05 / MODEL EVALUATION</div><h2>מעבדת הערכה</h2><p>כל ריצת אימון כוללת הערכה על 5% אחרונים מהקורפוס, שאינם משתתפים באימון או באימות.</p></div></div>\n      <article class="card info-card"><h3>מדדים שנשמרים בכל גרסת מודל</h3><ul><li>Loss על קבוצת holdout שלא נראתה באימון.</li><li>Perplexity מחושבת על רצף ה־byte.</li><li>חתימת הקורפוס, מספר הטוקנים ומספר צעדי האימון.</li><li>תוצאת ההערכה נשמרת כ־evaluation.json ומועלת לצד גרסת המודל ב־Drive.</li></ul><p class="warning-text">המדד הנוכחי בודק חיזוי הבייט הבא בלבד. מבחני הבנת הנקרא, הוראות, ידע ושיחה עדיין אינם ממומשים.</p></article>\n    </section>\n\n    <section id="experiments" class="page-section">\n      <div class="section-heading"><div><div class="eyebrow">06 / EXPERIMENTS</div><h2>ניסויים והשוואות</h2><p>השוואת תצורות, גדלי מודל וקצב למידה לפני בחירת תצורת אימון קבועה.</p></div></div>\n      <article class="card"><h3>סטטוס מעבדת הניסויים</h3><p>מנגנון הרצת מטריצת ניסויים והשוואת תוצאות בין כמה תצורות עדיין לא מחובר. אין להציג תצורה כעדיפה לפני הרצה על אותו קורפוס ובאותם תנאים.</p></article>\n    </section>\n\n    <section id="activity" class="page-section">
       <div class="section-heading"><div><div class="eyebrow">05 / OPERATIONS</div><h2>פעילות וריצות</h2><p>מצב תהליכי האיסוף והאימון, תוצאותיהם וקישורים ליומנים ולתוצרים.</p></div><button id="refresh-runs-secondary" class="button button-outline" type="button">רענון ↻</button></div>
       <article class="card">
         <div class="activity-summary"><span id="activity-summary">יש להתחבר כדי להציג את פעילות המאגר.</span><a href="https://github.com/avtsye/IvritLM/actions" target="_blank" rel="noreferrer">כל הריצות ב־GitHub ↗</a></div>
-        <div id="runs"><p class="empty">הזן סיסמת ניהול ולחץ על בדיקת חיבור ורענון.</p></div>
+        <div id="runs"><p class="empty">לחץ על רענון כדי לקרוא את היסטוריית GitHub Actions הציבורית.</p></div>
       </article>
     </section>
-    <footer><span>IvritLM · מרכז ניהול מודלי שפה</span><span><a href="https://github.com/avtsye/IvritLM/blob/main/docs/TRAINING.he.md">מדריך בעברית</a> · <a href="https://github.com/avtsye/IvritLM/blob/main/docs/TRAINING.md">English</a></span></footer>
+    <footer><span>IvritLM · מרכז ניהול מודלי שפה · ללא שרת חיצוני</span><span><a href="https://github.com/avtsye/IvritLM/blob/main/docs/TRAINING.he.md">מדריך בעברית</a> · <a href="https://github.com/avtsye/IvritLM/blob/main/docs/TRAINING.md">English</a></span></footer>
   </main>
 </div>
 <script src="./app.js" defer></script>
