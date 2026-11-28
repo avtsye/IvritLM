@@ -20,7 +20,7 @@ jobs:
           script: |
             const issue = context.payload.issue;
             const body = issue.body || "";
-            const match = body.match(/<!-- IVRITLM_DASHBOARD_REQUEST\s*([\s\\S]*?)\s*-->/);
+            const match = body.match(/<!-- IVRITLM_DASHBOARD_REQUEST\s*([\s\S]*?)\s*-->/);
             if (!match) {
               core.info("Issue is not a dashboard workflow request; nothing to dispatch.");
               return;
