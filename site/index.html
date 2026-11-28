@@ -69,7 +69,89 @@
     <section id="actions" class="section">
       <div class="section-title"><div><span class="eyebrow">02 / ACTIONS</span><h2>הפעלת תהליכים</h2><p>כל פעולה מתחילה מכאן: בוחרים תהליך, נפתח טופס ההפעלה הרשמי של GitHub, ממלאים את הפרטים ומאשרים ב־Run workflow. עם אישור הטופס GitHub Actions מתחיל לרוץ אוטומטית.</p></div></div>
       <div class="notice"><strong>הפעלה בלחיצה אחת לאחר מילוי הטופס</strong><p>אין צורך להעתיק אסימון או סיסמה לאתר. הקישור מעביר לטופס GitHub; אם צריך, GitHub יבקש התחברות לחשבון שלך. לאחר לחיצה על Run workflow ואישור הטופס, הריצה נוצרת מיד ותופיע באזור ״ריצות אחרונות״ באתר.</p></div>
-      <div class="cards three">
+      
+      <div class="panel dashboard-runner" id="dashboard-runner">
+        <div class="panel-head"><div><span class="step-tag">הפעלה מתוך האתר</span><h3>טופס הפעלת תהליך</h3><p>ממלאים כאן את הפרטים. בלחיצה על הכפתור ייפתח GitHub עם בקשה מוכנה; כל שנותר הוא ללחוץ Submit new issue כדי לאשר ולהתחיל את הריצה.</p></div><span class="panel-icon">⚡</span></div>
+        <form id="dashboard-request-form">
+          <label for="dashboard-workflow">איזה תהליך להפעיל?</label>
+          <select id="dashboard-workflow" name="workflow" required>
+            <option value="train.yml">סריקת אתר או מאגר GitHub</option>
+            <option value="ingest-text.yml">קליטת טקסט לקורפוס</option>
+            <option value="pretrain.yml">אימון שפה בסיסי</option>
+            <option value="chat-tuning.yml">התאמת שיחה</option>
+            <option value="evaluate.yml">הערכת מודל</option>
+            <option value="experiments.yml">השוואת תצורות מודל</option>
+            <option value="drive-audit.yml">בדיקת Google Drive</option>
+          </select>
+
+          <fieldset class="dashboard-fields" data-workflow-fields="train.yml">
+            <legend>פרטי מקור</legend>
+            <label for="source-url">כתובת מקור ציבורית (HTTPS)</label>
+            <input id="source-url" type="url" maxlength="1500" placeholder="https://example.org" required>
+            <label for="source-kind">סוג המקור</label>
+            <select id="source-kind"><option value="web">אתר אינטרנט</option><option value="github">מאגר GitHub</option></select>
+            <label class="check"><input id="source-rights" type="checkbox" required><span>בדקתי את תנאי השימוש, ויש לי זכות לבקש שימוש בתוכן לצורכי אימון.</span></label>
+          </fieldset>
+
+          <fieldset class="dashboard-fields" data-workflow-fields="ingest-text.yml" hidden>
+            <legend>טקסט לקליטה</legend>
+            <label for="ingest-text">הטקסט (עד 1,800 תווים במסלול זה)</label>
+            <textarea id="ingest-text" maxlength="1800" placeholder="הדבק כאן טקסט שמותר לך להשתמש בו…"></textarea>
+            <label class="check"><input id="ingest-rights" type="checkbox"><span>יש לי זכות להשתמש בטקסט הזה לצורכי אימון, והוא אינו מכיל מידע אישי או סודי.</span></label>
+          </fieldset>
+
+          <fieldset class="dashboard-fields" data-workflow-fields="pretrain.yml" hidden>
+            <legend>הגדרות אימון</legend>
+            <div class="field-row">
+              <div><label for="pre-module-id">מזהה מודול</label><input id="pre-module-id" value="default" maxlength="40"></div>
+              <div><label for="pre-module-name">שם המודול</label><input id="pre-module-name" value="IvritLM" maxlength="80"></div>
+            </div>
+            <div class="field-row four">
+              <div><label for="pre-steps">צעדי אימון</label><input id="pre-steps" type="number" min="1" max="1000" value="100"></div>
+              <div><label for="pre-batch">Batch size</label><input id="pre-batch" type="number" min="1" max="16" value="4"></div>
+              <div><label for="pre-grad">צבירה</label><input id="pre-grad" type="number" min="1" max="128" value="1"></div>
+              <div><label for="pre-precision">דיוק</label><select id="pre-precision"><option>auto</option><option>no</option><option>bf16</option></select></div>
+            </div>
+            <div class="field-row four">
+              <div><label for="pre-context">Context</label><input id="pre-context" type="number" min="32" max="512" value="128"></div>
+              <div><label for="pre-width">רוחב</label><input id="pre-width" type="number" min="32" max="256" value="128"></div>
+              <div><label for="pre-layers">שכבות</label><input id="pre-layers" type="number" min="1" max="8" value="4"></div>
+              <div><label for="pre-heads">ראשים</label><input id="pre-heads" type="number" min="1" max="16" value="4"></div>
+            </div>
+            <label for="pre-corpus">קובץ TXT נוסף במאגר (לא חובה)</label><input id="pre-corpus" maxlength="300" placeholder="data/extra.txt">
+            <label class="check"><input id="pre-approved" type="checkbox"><span>בדקתי את זכויות השימוש ואת תוכן הקורפוס, ואני מאשר להתחיל אימון.</span></label>
+          </fieldset>
+
+          <fieldset class="dashboard-fields" data-workflow-fields="chat-tuning.yml" hidden>
+            <legend>נתוני התאמת שיחה</legend>
+            <label for="chat-jsonl">דוגמאות שיחה בפורמט JSONL (עד 1,800 תווים במסלול זה)</label>
+            <textarea id="chat-jsonl" maxlength="1800" placeholder='{"messages":[{"role":"user","content":"..."},{"role":"assistant","content":"..."}]}'></textarea>
+            <div class="field-row">
+              <div><label for="chat-module-id">מזהה מודול</label><input id="chat-module-id" value="default" maxlength="40"></div>
+              <div><label for="chat-module-name">שם המודול</label><input id="chat-module-name" value="IvritLM" maxlength="80"></div>
+            </div>
+            <div class="field-row">
+              <div><label for="chat-steps">צעדי אימון</label><input id="chat-steps" type="number" min="1" max="1000" value="100"></div>
+              <div><label for="chat-batch">Batch size</label><input id="chat-batch" type="number" min="1" max="16" value="4"></div>
+            </div>
+            <label class="check"><input id="chat-approved" type="checkbox"><span>יש לי זכויות שימוש בדוגמאות, והן אינן כוללות מידע אישי או סודי.</span></label>
+          </fieldset>
+
+          <fieldset class="dashboard-fields" data-workflow-fields="experiments.yml" hidden>
+            <legend>הגדרות ניסוי</legend>
+            <div class="field-row">
+              <div><label for="exp-steps">צעדים לכל תצורה</label><input id="exp-steps" type="number" min="1" max="100" value="10"></div>
+              <div><label for="exp-preset">תצורה מרבית</label><select id="exp-preset"><option value="tiny">Tiny</option><option value="small" selected>Small</option><option value="medium">Medium</option></select></div>
+            </div>
+            <label class="check"><input id="exp-approved" type="checkbox"><span>בדקתי ואישרתי את זכויות השימוש ואת הקורפוס לניסוי.</span></label>
+          </fieldset>
+
+          <p class="form-hint">הערה: טקסטים ארוכים במיוחד עלולים לחרוג ממגבלת אורך הקישור של GitHub. טקסטים ונתונים רגישים אין להכניס לטופס.</p>
+          <div class="dashboard-submit-row"><button class="btn btn-primary" type="submit">המשך לאישור ב־GitHub ↗</button><span id="dashboard-form-status" class="message" role="status" aria-live="polite"></span></div>
+        </form>
+      </div>
+      <div class="section-title runner-advanced"><div><h3>קישורים ישירים למפעילים מתקדמים</h3><p>אפשר להמשיך להשתמש בטפסי GitHub Actions המקוריים במידת הצורך.</p></div></div>
+<div class="cards three">
         <article class="panel tool-card"><span class="tool-icon">↗</span><h3>סריקת מקור</h3><p>קליטת אתר או מאגר GitHub ציבורי והפקת מועמד לקורפוס.</p><a class="btn btn-outline btn-wide" href="https://github.com/avtsye/IvritLM/actions/workflows/train.yml" target="_blank" rel="noreferrer">פתיחת טופס סריקה ↗</a></article>
         <article class="panel tool-card"><span class="tool-icon">＋</span><h3>הוספת טקסט</h3><p>הפעלת תהליך קליטת טקסט דרך טופס GitHub Actions. אין להכניס מידע פרטי.</p><a class="btn btn-outline btn-wide" href="https://github.com/avtsye/IvritLM/actions/workflows/ingest-text.yml" target="_blank" rel="noreferrer">פתיחת טופס קליטה ↗</a></article>
         <article class="panel tool-card"><span class="tool-icon">◈</span><h3>אימון שפה בסיסי</h3><p>אימון או המשך אימון מתוך הקורפוס המאושר שב־Drive.</p><a class="btn btn-primary btn-wide" href="https://github.com/avtsye/IvritLM/actions/workflows/pretrain.yml" target="_blank" rel="noreferrer">פתיחת טופס אימון ↗</a></article>
