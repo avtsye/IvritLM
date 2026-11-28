@@ -28,13 +28,13 @@ from bs4 import BeautifulSoup
 from charset_normalizer import from_bytes
 
 MAX_DOWNLOAD_BYTES = 20 * 1024 * 1024
-MAX_ARCHIVE_FILES = 500
+MAX_ARCHIVE_FILES = 25000
 MAX_FILE_BYTES = 2 * 1024 * 1024
 MAX_CORPUS_BYTES = 100 * 1024 * 1024
-MAX_CRAWL_PAGES = 500
+MAX_CRAWL_PAGES = 25000
 MAX_CRAWL_DEPTH = 5
 MAX_TOTAL_CRAWL_BYTES = 100 * 1024 * 1024
-MAX_SITEMAP_URLS = 500
+MAX_SITEMAP_URLS = 25000
 CRAWL_DELAY_SECONDS = 0.5
 ALLOWED_TEXT_SUFFIXES = {".txt", ".md", ".rst", ".html", ".htm"}
 USER_AGENT = "IvritLM-SourceInspector/0.2 (+https://github.com/avtsye/IvritLM)"
