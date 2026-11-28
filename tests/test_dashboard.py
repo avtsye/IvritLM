@@ -53,3 +53,26 @@ def test_issue_requests_do_not_auto_dispatch_workflows():
     assert "workflow_dispatch" not in javascript
     assert "repository_dispatch" not in javascript
     assert "window.open" not in javascript
+
+
+def test_dashboard_has_site_side_workflow_form_and_prefills_github_issue():
+    html = Path("site/index.html").read_text(encoding="utf-8")
+    javascript = Path("site/app.js").read_text(encoding="utf-8")
+    assert 'id="dashboard-request-form"' in html
+    assert 'id="dashboard-workflow"' in html
+    assert "Submit new issue" in javascript
+    assert "IVRITLM_DASHBOARD_REQUEST:" in javascript
+    assert "URLSearchParams" in javascript
+    assert "encodeBase64Utf8" in javascript
+
+
+def test_dashboard_dispatch_bridge_is_owner_only_and_uses_allowlisted_workflows():
+    workflow = Path(".github/workflows/dashboard-dispatch.yml").read_text(encoding="utf-8")
+    assert "types: [opened]" in workflow
+    assert "if: github.actor == 'avtsye'" in workflow
+    assert "actions: write" in workflow
+    assert "github.rest.actions.createWorkflowDispatch" in workflow
+    for name in ("train.yml", "ingest-text.yml", "pretrain.yml", "chat-tuning.yml", "evaluate.yml", "experiments.yml", "drive-audit.yml"):
+        assert f'"{name}"' in workflow
+    assert "workflow_id: request.workflow" in workflow
+    assert 'ref: "main"' in workflow
