@@ -1,9 +1,6 @@
 import ipaddress
 import os
 import re
-import threading
-import time
-from collections import defaultdict, deque
 from urllib.parse import urlsplit
 
 import requests
@@ -18,10 +15,6 @@ API = "https://api.github.com"
 ALLOWED_WORKFLOWS = {"train.yml", "pretrain.yml", "ingest-text.yml", "chat-tuning.yml"}
 ALLOWED_ORIGINS = {"https://raw.githack.com"}
 TIMEOUT = (5, 25)
-DISPATCH_LIMIT = 3
-DISPATCH_WINDOW = 1800
-_dispatch_events = defaultdict(deque)
-_dispatch_lock = threading.Lock()
 
 
 @app.before_request
@@ -193,26 +186,6 @@ def dispatch():
     problem = validate_dispatch(workflow, inputs)
     if problem:
         return jsonify({"error": problem}), 400
-
-    client_ip = request.remote_addr or "unknown"
-    now = time.monotonic()
-    with _dispatch_lock:
-        events = _dispatch_events[client_ip]
-        while events and now - events[0] >= DISPATCH_WINDOW:
-            events.popleft()
-        if len(events) >= DISPATCH_LIMIT:
-            return jsonify({"error": "הגעת למכסת ההפעלות הזמנית. אפשר לנסות שוב בעוד כחצי שעה."}), 429
-
-    active_runs = []
-    for run_status in ("queued", "in_progress"):
-        active, active_error = github(
-            f"/repos/{OWNER}/{REPO}/actions/runs?status={run_status}&per_page=100"
-        )
-        if active_error:
-            return jsonify(active_error[1]), active_error[0]
-        active_runs.extend(active.get("workflow_runs", []))
-    if active_runs:
-        return jsonify({"error": "כבר מתבצעת או ממתינה ריצה במאגר. יש להמתין לסיומה לפני הפעלה נוספת."}), 409
 
     _, error = github(
         f"/repos/{OWNER}/{REPO}/actions/workflows/{workflow}/dispatches",
