@@ -56,9 +56,10 @@ def test_dispatch_accepts_valid_pretrain_and_calls_github(monkeypatch):
     response = c.post("/api/dispatch", headers={"X-Admin-Key": "test-admin-key"},
                       json={"workflow": "pretrain.yml", "inputs": {
                           "corpus_path": "", "data_approved": "yes", "steps": "10",
-                          "batch_size": "2"}})
+                          "batch_size": "2", "module_id": "default", "module_name": "IvritLM"}})
     assert response.status_code == 202
     assert calls and calls[0][0].endswith("/pretrain.yml/dispatches")
+    assert calls[0][2]["inputs"]["module_id"] == "default"
 
 
 def test_dispatch_rejects_private_or_non_https_sources(monkeypatch):
@@ -76,3 +77,26 @@ def test_cors_preflight_is_limited_to_raw_githack(monkeypatch):
     denied = c.options("/api/runs", headers={"Origin": "https://attacker.example"})
     assert allowed.status_code == 204
     assert denied.status_code == 403
+
+
+
+def test_dispatch_rejects_invalid_module_id(monkeypatch):
+    c = client(monkeypatch)
+    response = c.post("/api/dispatch", headers={"X-Admin-Key": "test-admin-key"},
+                      json={"workflow": "pretrain.yml", "inputs": {
+                          "corpus_path": "", "data_approved": "yes", "steps": "10",
+                          "batch_size": "2", "module_id": "../other", "module_name": "bad"}})
+    assert response.status_code == 400
+
+
+def test_dispatch_accepts_new_module_id(monkeypatch):
+    c = client(monkeypatch)
+    calls = []
+    monkeypatch.setattr(server, "github", lambda *args: (calls.append(args) or ({}, None)))
+    response = c.post("/api/dispatch", headers={"X-Admin-Key": "test-admin-key"},
+                      json={"workflow": "pretrain.yml", "inputs": {
+                          "corpus_path": "", "data_approved": "yes", "steps": "10",
+                          "batch_size": "2", "module_id": "hebrew-assistant",
+                          "module_name": "Hebrew Assistant"}})
+    assert response.status_code == 202
+    assert calls[0][2]["inputs"]["module_id"] == "hebrew-assistant"
