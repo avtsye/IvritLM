@@ -118,7 +118,7 @@ def fetch_text(session, item):
         document = Document(BytesIO(raw))
         text = "\n".join(paragraph.text for paragraph in document.paragraphs)
         text = re.sub(r"\n{3,}", "\n\n", text).strip()
-        return text if len(text) >= 40 else None
+        return text if text.strip() else None
     if len(raw) > MAX_FILE_BYTES:
         raise RuntimeError(f"Downloaded file exceeds the {MAX_FILE_BYTES} byte extraction limit.")
     for encoding in ("utf-8-sig", "utf-16", "windows-1255", "cp1252"):
@@ -136,7 +136,7 @@ def fetch_text(session, item):
     text = text.replace("\x00", "")
     text = re.sub(r"[ \t]+", " ", text)
     text = re.sub(r"\n{3,}", "\n\n", text).strip()
-    return text if len(text) >= 40 else None
+    return text if text.strip() else None
 
 
 def main():
