@@ -4,114 +4,98 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="theme-color" content="#101d1b">
-  <meta name="description" content="IvritLM — סביבת ניהול לאיסוף נתונים, אימון והערכת מודלי שפה בעברית">
-  <title>IvritLM · סביבת ניהול</title>
+  <meta name="description" content="IvritLM — מרכז ניהול המבוסס על GitHub Issues ו-GitHub Actions">
+  <title>IvritLM · מרכז ניהול</title>
   <link rel="stylesheet" href="./styles.css">
   <script src="./app.js" defer></script>
 </head>
 <body>
 <header class="topbar">
-  <a class="brand" href="#home" aria-label="IvritLM ראשי"><span class="brand-icon">א</span><span><strong>IvritLM</strong><small>סביבת פיתוח מודלי שפה</small></span></a>
-  <div class="topbar-right"><span id="connection-state" class="connection"><i></i><span>תצוגה ציבורית</span></span><span id="auth-user" class="auth-user">לא מחובר</span><button id="login-button" class="btn btn-light" type="button">התחברות GitHub</button><button id="logout-button" class="btn btn-quiet" type="button" hidden>יציאה</button></div>
+  <a class="brand" href="#home" aria-label="IvritLM ראשי"><span class="brand-icon">א</span><span><strong>IvritLM</strong><small>מרכז ניהול ובקשות</small></span></a>
+  <div class="topbar-right">
+    <span id="connection-state" class="connection online"><i></i><span>ללא התחברות באתר</span></span>
+    <a class="btn btn-light" href="https://github.com/avtsye/IvritLM/issues" target="_blank" rel="noreferrer">כל הבקשות ב־GitHub ↗</a>
+  </div>
 </header>
 <div class="layout">
   <aside class="sidebar">
-    <div class="sidebar-label">סביבת עבודה</div>
+    <div class="sidebar-label">מרכז הניהול</div>
     <a class="nav-link active" href="#home"><span>⌂</span> סקירה כללית</a>
-    <a class="nav-link" href="#data"><span>▤</span> מקורות נתונים</a>
-    <a class="nav-link" href="#training"><span>↗</span> אימון מודל</a>
-    <a class="nav-link" href="#tools"><span>⚙</span> בדיקות וכלים</a>
-    <a class="nav-link" href="#activity"><span>◷</span> ריצות ויומנים</a>
-    <div class="sidebar-bottom"><div class="sidebar-label">הגדרות חיבור</div><label for="client-id">GitHub App Client ID</label><input id="client-id" type="text" dir="ltr" autocomplete="off" placeholder="מזהה ציבורי"><button id="save-client-id" class="btn btn-outline btn-wide" type="button">שמירת מזהה</button><p id="auth-message" class="message" role="status">נדרש Client ID של GitHub App עם Device Flow פעיל.</p><a class="help-link" href="https://github.com/avtsye/IvritLM/blob/main/docs/GITHUB_APP_SETUP.he.md" target="_blank" rel="noreferrer">מדריך הגדרת האפליקציה ↗</a></div>
+    <a class="nav-link" href="#requests"><span>＋</span> פתיחת בקשה</a>
+    <a class="nav-link" href="#actions"><span>↗</span> הפעלת תהליכים</a>
+    <a class="nav-link" href="#activity"><span>◷</span> ריצות אחרונות</a>
+    <a class="nav-link" href="#help"><span>?</span> איך משתמשים</a>
+    <div class="sidebar-bottom">
+      <div class="sidebar-label">קישורים מהירים</div>
+      <a class="help-link" href="https://github.com/avtsye/IvritLM" target="_blank" rel="noreferrer">מאגר IvritLM ↗</a>
+      <a class="help-link" href="https://github.com/avtsye/IvritLM/actions" target="_blank" rel="noreferrer">GitHub Actions ↗</a>
+      <a class="help-link" href="https://github.com/avtsye/IvritLM/issues" target="_blank" rel="noreferrer">GitHub Issues ↗</a>
+    </div>
   </aside>
   <main class="main">
     <section id="home" class="section">
-      <div class="hero"><div><div class="eyebrow">IVRITLM / WORKSPACE</div><h1>מרכז השליטה</h1><p>ניהול תהליך העבודה של המודל — ממקורות המידע ועד בדיקת התוצר.</p></div><button id="refresh-button" class="btn btn-outline" type="button">רענון נתונים ↻</button></div>
+      <div class="hero">
+        <div><div class="eyebrow">IVRITLM / CONTROL CENTER</div><h1>מרכז השליטה</h1><p>כל הבקשות, ההפעלות והמעקב במקום אחד — בלי אסימונים, סיסמאות או מסך התחברות באתר.</p></div>
+        <a class="btn btn-outline" href="https://github.com/avtsye/IvritLM/issues/new/choose" target="_blank" rel="noreferrer">פתיחת בקשה חדשה ↗</a>
+      </div>
       <div class="metrics">
-        <article class="metric"><span>מצב חיבור</span><strong id="metric-connection">ציבורי</strong><small>GitHub API</small></article>
-        <article class="metric"><span>ריצות אחרונות</span><strong id="metric-runs">—</strong><small>30 ריצות אחרונות</small></article>
+        <article class="metric"><span>מצב הממשק</span><strong>ציבורי</strong><small>אין שמירת אישורים בדפדפן</small></article>
+        <article class="metric"><span>ריצות אחרונות</span><strong id="metric-runs">טוען…</strong><small>GitHub Actions</small></article>
         <article class="metric"><span>בתהליך</span><strong id="metric-active">—</strong><small>ריצות פעילות</small></article>
-        <article class="metric"><span>אימון מוצלח אחרון</span><strong id="metric-model">—</strong><small>אימות לפי ריצת אימון</small></article>
+        <article class="metric"><span>ריצה אחרונה</span><strong id="metric-latest">—</strong><small id="metric-latest-meta">מתעדכן אוטומטית</small></article>
       </div>
-      <div class="section-title"><div><span class="eyebrow">WORKFLOW</span><h2>תהליך העבודה</h2></div></div>
+      <div class="section-title"><div><span class="eyebrow">WORKFLOW</span><h2>איך עובדים מכאן?</h2></div></div>
       <div class="steps">
-        <a href="#data"><b>01</b><span><strong>איסוף</strong><small>אתר, GitHub או טקסט</small></span></a>
-        <a href="#data"><b>02</b><span><strong>בדיקת מאגר</strong><small>סריקה ובקרת תוכן</small></span></a>
-        <a href="#training"><b>03</b><span><strong>אימון</strong><small>מודל שפה או שיחה</small></span></a>
-        <a href="#tools"><b>04</b><span><strong>הערכה</strong><small>בדיקת מודל ותוצרים</small></span></a>
+        <a href="#requests"><b>01</b><span><strong>פתיחת בקשה</strong><small>Issue מובנה לפי סוג הפעולה</small></span></a>
+        <a href="#actions"><b>02</b><span><strong>הפעלת תהליך</strong><small>טופס רשמי ב־GitHub Actions</small></span></a>
+        <a href="#activity"><b>03</b><span><strong>מעקב</strong><small>מצב ריצות ותוצאות</small></span></a>
+        <a href="#help"><b>04</b><span><strong>ניהול ב־GitHub</strong><small>החשבון שלך שומר על ההרשאות</small></span></a>
       </div>
-      <div class="notice"><strong>חשוב לדעת</strong><p>הדף מפעיל תהליכי GitHub Actions ומציג את מצבם. אימון מלא ושמירת מודלים דורשים שהסודות של Google Drive יהיו מוגדרים ותקינים. יש לבדוק זכויות שימוש ותוכן לפני כל אימון.</p></div>
+      <div class="notice"><strong>למה נפתחת לפעמים לשונית GitHub?</strong><p>האתר עצמו הוא דף סטטי ציבורי. פתיחת Issue או הפעלת Workflow מתבצעת באתר GitHub, שבו GitHub מזהה את החשבון שלך לפי ההתחברות הרגילה שלך. אין צורך ליצור אסימון אישי או להעתיק אישור לתוך האתר.</p></div>
     </section>
 
-    <section id="data" class="section">
-      <div class="section-title"><div><span class="eyebrow">01 / DATA INTAKE</span><h2>מקורות נתונים</h2><p>קליטת חומר חדש למאגר. הקליטה אינה מתחילה אימון.</p></div></div>
-      <div class="cards two">
-        <article class="panel">
-          <div class="panel-head"><div><span class="step-tag">מקור 01</span><h3>סריקת אתר או מאגר GitHub</h3><p>איסוף תוכן ציבורי והכנת מועמד לקורפוס.</p></div><span class="panel-icon">↗</span></div>
-          <form id="source-form">
-            <label for="source-url">כתובת מקור HTTPS</label><input id="source-url" type="url" required placeholder="https://example.org">
-            <label for="source-kind">סוג מקור</label><select id="source-kind"><option value="github">מאגר GitHub ציבורי</option><option value="web">אתר אינטרנט ציבורי</option></select>
-            <label class="check"><input id="source-rights" type="checkbox" required><span>יש לי הרשאה להשתמש בתוכן לצורך אימון.</span></label>
-            <button class="btn btn-primary btn-wide" type="submit">הפעלת סריקה</button><p id="source-message" class="message" role="status"></p>
-          </form>
-        </article>
-        <article class="panel">
-          <div class="panel-head"><div><span class="step-tag">מקור 02</span><h3>הוספת טקסט</h3><p>הזנת טקסט או טעינת קובץ TXT.</p></div><span class="panel-icon">＋</span></div>
-          <form id="text-form">
-            <label for="training-text">תוכן בעברית</label><textarea id="training-text" rows="7" maxlength="40000" placeholder="הדבק טקסט (100–40,000 תווים)"></textarea>
-            <label for="text-file">טעינת קובץ TXT (עד 5 MiB)</label><input id="text-file" type="file" accept=".txt,text/plain">
-            <label class="check"><input id="text-rights" type="checkbox" required><span>יש לי הרשאה להשתמש בטקסט והוא אינו פרטי או חסוי.</span></label>
-            <button class="btn btn-primary btn-wide" type="submit">שמירת הטקסט במאגר</button><p id="text-message" class="message" role="status"></p>
-          </form>
-        </article>
-      </div>
-      <div class="panel inline-panel"><div><h3>בדיקת תיקיית Google Drive</h3><p>סריקה מלאה של הקבצים הנתמכים והפקת מניפסט קורפוס, ללא הפעלת אימון.</p></div><button id="audit-button" class="btn btn-outline" type="button">סריקת Drive</button></div>
-    </section>
-
-    <section id="training" class="section">
-      <div class="section-title"><div><span class="eyebrow">02 / MODEL TRAINING</span><h2>אימון מודל</h2><p>הפעלת אימון בסיסי או התאמת מודל קיים לשיחה.</p></div></div>
-      <div class="cards two">
-        <article class="panel">
-          <div class="panel-head"><div><span class="step-tag">אימון בסיסי</span><h3>אימון שפה מתמשך</h3><p>ממשיך מה־checkpoint האחרון ב־Drive, אם קיים.</p></div><span class="panel-icon">◈</span></div>
-          <form id="pretrain-form">
-            <div class="field-row"><div><label for="module-id">מזהה מודל</label><input id="module-id" value="default" maxlength="40" required></div><div><label for="module-name">שם לתצוגה</label><input id="module-name" value="IvritLM" maxlength="80" required></div></div>
-            <label for="model-preset">תבנית מודל</label><select id="model-preset"><option value="custom">ידני</option><option value="tiny">Tiny CPU</option><option value="small">Small CPU</option><option value="medium">Medium CPU</option></select>
-            <div class="field-row four"><div><label for="context-length">הקשר</label><input id="context-length" type="number" min="32" max="512" value="128"></div><div><label for="d-model">רוחב</label><input id="d-model" type="number" min="32" max="256" value="128"></div><div><label for="layers">שכבות</label><input id="layers" type="number" min="1" max="8" value="4"></div><div><label for="heads">ראשים</label><input id="heads" type="number" min="1" max="16" value="4"></div></div>
-            <label for="corpus-path">קובץ TXT נוסף (אופציונלי)</label><input id="corpus-path" placeholder="ריק = סריקת Drive מלאה">
-            <div class="field-row"><div><label for="steps">צעדי אימון</label><input id="steps" type="number" min="1" max="1000" value="100"></div><div><label for="batch-size">Batch size</label><input id="batch-size" type="number" min="1" max="16" value="4"></div></div>
-            <div class="field-row"><div><label for="gradient-accumulation">צבירת מנות</label><input id="gradient-accumulation" type="number" min="1" max="128" value="1"></div><div><label for="mixed-precision">דיוק חישוב</label><select id="mixed-precision"><option value="auto">אוטומטי</option><option value="bf16">BF16</option><option value="no">ללא</option></select></div></div>
-            <label class="check"><input id="training-approved" type="checkbox" required><span>בדקתי את הקורפוס ואת זכויות השימוש ואני מאשר אימון.</span></label>
-            <button class="btn btn-primary btn-wide" type="submit">הפעלת אימון שפה</button><p id="pretrain-message" class="message" role="status"></p>
-          </form>
-        </article>
-        <article class="panel">
-          <div class="panel-head"><div><span class="step-tag">התאמת שיחה</span><h3>אימון על דוגמאות שיחה</h3><p>דורש checkpoint קיים מאימון שפה בסיסי.</p></div><span class="panel-icon">☷</span></div>
-          <form id="chat-form">
-            <div class="field-row"><div><label for="chat-module-id">מזהה מודל קיים</label><input id="chat-module-id" value="default" maxlength="40"></div><div><label for="chat-module-name">שם לתצוגה</label><input id="chat-module-name" value="IvritLM" maxlength="80"></div></div>
-            <label for="chat-jsonl">דוגמאות JSONL — שורה לכל שיחה</label><textarea id="chat-jsonl" rows="10" maxlength="60000" dir="ltr" placeholder='{"messages":[{"role":"user","content":"שלום"},{"role":"assistant","content":"שלום!"}]}'></textarea>
-            <div class="field-row"><div><label for="chat-steps">צעדים</label><input id="chat-steps" type="number" min="1" max="1000" value="100"></div><div><label for="chat-batch">Batch size</label><input id="chat-batch" type="number" min="1" max="16" value="4"></div></div>
-            <label class="check"><input id="chat-approved" type="checkbox" required><span>יש לי הרשאה להשתמש בדוגמאות והן אינן מכילות מידע פרטי.</span></label>
-            <button class="btn btn-primary btn-wide" type="submit">הפעלת התאמת שיחה</button><p id="chat-message" class="message" role="status"></p>
-          </form>
-        </article>
-      </div>
-    </section>
-
-    <section id="tools" class="section">
-      <div class="section-title"><div><span class="eyebrow">03 / QUALITY & EXPERIMENTS</span><h2>בדיקות וכלים</h2><p>הערכת checkpoint קיים והשוואת תצורות מודל.</p></div></div>
+    <section id="requests" class="section">
+      <div class="section-title"><div><span class="eyebrow">01 / REQUESTS</span><h2>פתיחת בקשה</h2><p>בחר את סוג הבקשה. GitHub יפתח טופס מסודר ויתעד את הטיפול ב־Issues.</p></div></div>
       <div class="cards three">
-        <article class="panel tool-card"><span class="tool-icon">✓</span><h3>הערכת מודל</h3><p>שחזור checkpoint אחרון, בניית קורפוס והרצת הערכת holdout.</p><button id="evaluate-button" class="btn btn-outline btn-wide" type="button">הפעלת הערכה</button><p id="evaluate-message" class="message" role="status"></p></article>
-        <article class="panel tool-card"><span class="tool-icon">⚗</span><h3>השוואת תצורות</h3><p>הרצת ניסוי Tiny / Small / Medium והשוואת תוצאות.</p><form id="experiments-form"><label for="experiment-steps">צעדים לכל תצורה</label><input id="experiment-steps" type="number" min="1" max="100" value="10"><label for="experiment-preset">תצורה מרבית</label><select id="experiment-preset"><option value="tiny">Tiny</option><option value="small" selected>Small</option><option value="medium">Medium</option></select><label class="check"><input id="experiment-approved" type="checkbox" required><span>בדקתי את הקורפוס ואת זכויות השימוש.</span></label><button class="btn btn-outline btn-wide" type="submit">הפעלת ניסוי</button></form><p id="experiments-message" class="message" role="status"></p></article>
-        <article class="panel tool-card"><span class="tool-icon">▣</span><h3>תוצרי מודל</h3><p>קובצי checkpoint, מדדים ו־GGUF מופיעים בתוצרי הריצות. בדיקת טעינה מתבצעת בתהליך הייצוא.</p><a class="btn btn-outline btn-wide" href="https://drive.google.com/drive/u/0/" target="_blank" rel="noreferrer">פתיחת Google Drive ↗</a></article>
+        <article class="panel tool-card"><span class="tool-icon">⌕</span><h3>הוספת מקור מידע</h3><p>בקשה לבדיקת אתר או מאגר GitHub, כולל כתובת המקור, סוגו והערות לגבי זכויות השימוש.</p><a class="btn btn-primary btn-wide" href="https://github.com/avtsye/IvritLM/issues/new?template=source-request.yml" target="_blank" rel="noreferrer">בקשת סריקת מקור ↗</a></article>
+        <article class="panel tool-card"><span class="tool-icon">⚙</span><h3>בקשת אימון או בדיקה</h3><p>תיעוד בקשה לאימון, כוונון שיחה, הערכה או ניסוי, עם פרטי המטרה והמודול.</p><a class="btn btn-outline btn-wide" href="https://github.com/avtsye/IvritLM/issues/new?template=training-request.yml" target="_blank" rel="noreferrer">בקשת תהליך ↗</a></article>
+        <article class="panel tool-card"><span class="tool-icon">!</span><h3>דיווח על תקלה</h3><p>דיווח על שגיאה באתר, באימון, בקליטת נתונים או בתוצרי המודל.</p><a class="btn btn-outline btn-wide" href="https://github.com/avtsye/IvritLM/issues/new?template=bug-report.yml" target="_blank" rel="noreferrer">דיווח תקלה ↗</a></article>
+        <article class="panel tool-card"><span class="tool-icon">✎</span><h3>הצעה לשיפור</h3><p>הצעת תכונה, שינוי בממשק או שיפור בתהליך העבודה.</p><a class="btn btn-outline btn-wide" href="https://github.com/avtsye/IvritLM/issues/new?template=feature-request.yml" target="_blank" rel="noreferrer">הצעת שיפור ↗</a></article>
+        <article class="panel tool-card"><span class="tool-icon">◷</span><h3>מעקב אחר בקשות</h3><p>צפייה בבקשות פתוחות, תגובות, תוויות והחלטות תחזוקה.</p><a class="btn btn-outline btn-wide" href="https://github.com/avtsye/IvritLM/issues" target="_blank" rel="noreferrer">פתיחת רשימת Issues ↗</a></article>
+        <article class="panel tool-card"><span class="tool-icon">▣</span><h3>תוצרי אימון</h3><p>מעבר לריצות כדי לפתוח דוחות, יומנים ו־Artifacts שהועלו על ידי GitHub Actions.</p><a class="btn btn-outline btn-wide" href="https://github.com/avtsye/IvritLM/actions" target="_blank" rel="noreferrer">צפייה בתוצרים ↗</a></article>
+      </div>
+    </section>
+
+    <section id="actions" class="section">
+      <div class="section-title"><div><span class="eyebrow">02 / ACTIONS</span><h2>הפעלת תהליכים</h2><p>הפעולות התפעוליות נשארות ב־GitHub Actions. יש להתחבר לחשבון GitHub ולבחור Run workflow.</p></div></div>
+      <div class="cards three">
+        <article class="panel tool-card"><span class="tool-icon">↗</span><h3>סריקת מקור</h3><p>קליטת אתר או מאגר GitHub ציבורי והפקת מועמד לקורפוס.</p><a class="btn btn-outline btn-wide" href="https://github.com/avtsye/IvritLM/actions/workflows/train.yml" target="_blank" rel="noreferrer">פתיחת טופס סריקה ↗</a></article>
+        <article class="panel tool-card"><span class="tool-icon">＋</span><h3>הוספת טקסט</h3><p>הפעלת תהליך קליטת טקסט דרך טופס GitHub Actions. אין להכניס מידע פרטי.</p><a class="btn btn-outline btn-wide" href="https://github.com/avtsye/IvritLM/actions/workflows/ingest-text.yml" target="_blank" rel="noreferrer">פתיחת טופס קליטה ↗</a></article>
+        <article class="panel tool-card"><span class="tool-icon">◈</span><h3>אימון שפה בסיסי</h3><p>אימון או המשך אימון מתוך הקורפוס המאושר שב־Drive.</p><a class="btn btn-primary btn-wide" href="https://github.com/avtsye/IvritLM/actions/workflows/pretrain.yml" target="_blank" rel="noreferrer">פתיחת טופס אימון ↗</a></article>
+        <article class="panel tool-card"><span class="tool-icon">☷</span><h3>התאמת שיחה</h3><p>כוונון מודל קיים באמצעות דוגמאות שיחה בפורמט JSONL.</p><a class="btn btn-outline btn-wide" href="https://github.com/avtsye/IvritLM/actions/workflows/chat-tuning.yml" target="_blank" rel="noreferrer">פתיחת טופס התאמה ↗</a></article>
+        <article class="panel tool-card"><span class="tool-icon">✓</span><h3>הערכת מודל</h3><p>הערכת checkpoint קיים והפקת דוח מדדים.</p><a class="btn btn-outline btn-wide" href="https://github.com/avtsye/IvritLM/actions/workflows/evaluate.yml" target="_blank" rel="noreferrer">הפעלת הערכה ↗</a></article>
+        <article class="panel tool-card"><span class="tool-icon">⚗</span><h3>ניסויי תצורה</h3><p>השוואת תצורות Tiny, Small ו־Medium על אותו קורפוס.</p><a class="btn btn-outline btn-wide" href="https://github.com/avtsye/IvritLM/actions/workflows/experiments.yml" target="_blank" rel="noreferrer">פתיחת טופס ניסוי ↗</a></article>
+        <article class="panel tool-card"><span class="tool-icon">▤</span><h3>בדיקת Google Drive</h3><p>סריקת תיקיית Drive והפקת מניפסט קורפוס.</p><a class="btn btn-outline btn-wide" href="https://github.com/avtsye/IvritLM/actions/workflows/drive-audit.yml" target="_blank" rel="noreferrer">הפעלת סריקה ↗</a></article>
       </div>
     </section>
 
     <section id="activity" class="section">
-      <div class="section-title activity-heading"><div><span class="eyebrow">04 / EXECUTION HISTORY</span><h2>ריצות ויומנים</h2><p id="activity-summary">טוען נתוני GitHub Actions…</p></div><button id="activity-refresh" class="btn btn-outline" type="button">רענון ↻</button></div>
+      <div class="section-title activity-heading"><div><span class="eyebrow">03 / EXECUTION HISTORY</span><h2>ריצות אחרונות</h2><p id="activity-summary">טוען נתוני GitHub Actions…</p></div><div class="detail-actions"><button id="activity-refresh" class="btn btn-outline" type="button">רענון ↻</button><a class="btn btn-outline" href="https://github.com/avtsye/IvritLM/actions" target="_blank" rel="noreferrer">כל הריצות ↗</a></div></div>
       <div id="runs-list" class="panel run-list" aria-live="polite"><p class="empty">טוען ריצות…</p></div>
-      <div id="run-details" class="panel details" hidden></div>
     </section>
-    <footer><span>IvritLM · סביבת ניהול</span><a href="https://github.com/avtsye/IvritLM" target="_blank" rel="noreferrer">מאגר הקוד ב־GitHub ↗</a></footer>
+
+    <section id="help" class="section">
+      <div class="section-title"><div><span class="eyebrow">04 / HELP</span><h2>איך משתמשים?</h2></div></div>
+      <div class="panel">
+        <h3>אין צורך בהרשאה נפרדת לאתר</h3>
+        <p>1. פותחים בקשה דרך אחד מטופסי Issues, או עוברים ישירות לטופס Workflow המתאים.<br>
+        2. אם GitHub מבקש התחברות, נכנסים לחשבון GitHub הרגיל. זו התחברות של GitHub ולא של האתר.<br>
+        3. כדי להפעיל אימון או סריקה, נדרשת הרשאת כתיבה/Actions במאגר. בעל המאגר avtsye כבר מחזיק בהרשאות הניהול שלו; אין מנגנון של אישור נצחי שאפשר להטמיע באתר.<br>
+        4. בקשות Issues הן תיעוד ובקשת טיפול בלבד. הן אינן מפעילות אימון אוטומטי, כדי למנוע הפעלה של קוד או שימוש בנתונים לא בדוקים מתוך דיווח ציבורי.<br>
+        5. יש לאשר זכויות שימוש, פרטיות ואיכות נתונים לפני אימון. סודות Google Drive נשארים ב־GitHub Actions Secrets ואינם מוצגים באתר.</p>
+      </div>
+    </section>
+    <footer><span>IvritLM · מרכז ניהול ציבורי</span><a href="https://github.com/avtsye/IvritLM" target="_blank" rel="noreferrer">קוד המקור ב־GitHub ↗</a></footer>
   </main>
 </div>
 </body>
