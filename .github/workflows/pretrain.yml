@@ -25,6 +25,16 @@ on:
         required: true
         default: "4"
         type: string
+      module_id:
+        description: Independent model module ID (default keeps the original IvritLM model)
+        required: true
+        default: "default"
+        type: string
+      module_name:
+        description: Human-readable model module name
+        required: true
+        default: "IvritLM"
+        type: string
 
 permissions:
   contents: read
@@ -38,6 +48,8 @@ jobs:
     runs-on: ubuntu-latest
     env:
       PYTHONPATH: .
+      IVRITLM_MODULE_ID: ${{ inputs.module_id }}
+      IVRITLM_MODULE_NAME: ${{ inputs.module_name }}
     timeout-minutes: 120
     steps:
       - name: Checkout IvritLM
