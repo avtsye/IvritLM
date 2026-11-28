@@ -1,0 +1,23 @@
+name: הצעת שיפור
+description: הצעת תכונה או שיפור בתהליך
+title: "[הצעה] "
+labels: ["enhancement"]
+body:
+  - type: textarea
+    id: problem
+    attributes:
+      label: איזו בעיה או צורך ההצעה פותרת?
+    validations:
+      required: true
+  - type: textarea
+    id: solution
+    attributes:
+      label: מהו הפתרון המוצע?
+    validations:
+      required: true
+  - type: textarea
+    id: alternatives
+    attributes:
+      label: חלופות או הערות
+    validations:
+      required: false
