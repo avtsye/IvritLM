@@ -100,7 +100,7 @@ def validate_dispatch(workflow, inputs):
         return "בקשת Workflow לא תקינה."
     schemas = {
         "train.yml": {"source_url", "source_kind", "license_ack"},
-        "pretrain.yml": {"corpus_path", "data_approved", "steps", "batch_size", "module_id", "module_name"},
+        "pretrain.yml": {"corpus_path", "data_approved", "steps", "batch_size", "module_id", "module_name", "context_length", "d_model", "layers", "heads"},
         "ingest-text.yml": {"text_content", "license_ack"},
         "chat-tuning.yml": {"chat_jsonl", "steps", "batch_size", "data_approved", "module_id", "module_name"},
     }
@@ -113,6 +113,16 @@ def validate_dispatch(workflow, inputs):
             return "מזהה מודול חייב להיות default או slug באנגלית קטנה באורך 2–40 תווים."
         if not isinstance(module_name, str) or not module_name.strip() or len(module_name.strip()) > 80:
             return "שם המודול חייב להכיל 1–80 תווים."
+    if workflow == "pretrain.yml":
+        try:
+            context, width = int(inputs["context_length"]), int(inputs["d_model"])
+            layers, heads = int(inputs["layers"]), int(inputs["heads"])
+        except (TypeError, ValueError):
+            return "הגדרות הארכיטקטורה חייבות להיות מספרים שלמים."
+        if not 32 <= context <= 512 or not 32 <= width <= 256:
+            return "אורך הקשר חייב להיות 32–512 ורוחב המודל 32–256."
+        if not 1 <= layers <= 8 or not 1 <= heads <= 16 or width % heads:
+            return "מספר השכבות חייב להיות 1–8, מספר הראשים 1–16, והרוחב חייב להתחלק במספר הראשים."
     if workflow == "train.yml":
         url, kind = inputs["source_url"], inputs["source_kind"]
         if inputs["license_ack"] != "yes" or kind not in ("github", "web") or not valid_public_https_url(url):
