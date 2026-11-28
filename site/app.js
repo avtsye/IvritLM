@@ -269,7 +269,12 @@
     chatButton.disabled = true;
     chatButton.querySelector("span").textContent = "מפעיל אימון שיחות…";
     try {
-      await dispatchWorkflow("chat-tuning.yml", {chat_jsonl:raw,steps:String(steps),batch_size:String(batch),data_approved:"yes"});
+      const moduleId = $("chat-module-id").value.trim();
+      const moduleName = $("chat-module-name").value.trim();
+      if (!(moduleId === "default" || /^[a-z0-9][a-z0-9-]{1,39}$/.test(moduleId)) || !moduleName || moduleName.length > 80) {
+        throw new Error("יש להזין מזהה מודול תקין ושם מודול באורך עד 80 תווים.");
+      }
+      await dispatchWorkflow("chat-tuning.yml", {chat_jsonl:raw,steps:String(steps),batch_size:String(batch),data_approved:"yes",module_id:moduleId,module_name:moduleName});
       sayChat("אימון השיחות התקבל. המערכת תמשיך מה-checkpoint האחרון, תשמור גרסה מעודכנת ותנסה ליצור ולהעלות GGUF. אפשר לעקוב באזור הריצות.");
       setTimeout(loadRuns, 2500);
     } catch (e) { sayChat(e.message, true); }
@@ -305,13 +310,20 @@
     pretrainButton.disabled = true;
     pretrainButton.querySelector("span").textContent = "מפעיל אימון…";
     try {
+      const moduleId = $("module-id").value.trim();
+      const moduleName = $("module-name").value.trim();
+      if (!(moduleId === "default" || /^[a-z0-9][a-z0-9-]{1,39}$/.test(moduleId)) || !moduleName || moduleName.length > 80) {
+        throw new Error("יש להזין מזהה מודול תקין ושם מודול באורך עד 80 תווים.");
+      }
       await dispatchWorkflow(PRETRAIN_WORKFLOW, {
         corpus_path:corpusPath,
         data_approved:"yes",
         steps:String(steps),
-        batch_size:String(batchSize)
+        batch_size:String(batchSize),
+        module_id:moduleId,
+        module_name:moduleName
       });
-      sayPretrain("בקשת האימון התקבלה. אם הנתיב הושאר ריק, המערכת תשתמש בקורפוס האחרון ב-Drive.");
+      sayPretrain("בקשת האימון התקבלה עבור המודול " + moduleName + " (" + moduleId + "). מזהה חדש ייצור checkpoint נפרד; מזהה default ימשיך את IvritLM הקיים.");
       $("corpus-approved").checked = false;
       setTimeout(loadRuns, 3000);
     } catch (e) { sayPretrain(e.message, true); }
