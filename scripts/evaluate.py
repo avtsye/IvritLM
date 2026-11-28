@@ -26,7 +26,7 @@ def evaluate(checkpoint_path, corpus_path, output_path, context_limit=512, max_b
         raise ValueError("Evaluation corpus is too short for a held-out split.")
     digest = hashlib.sha256(corpus.encode("utf-8")).hexdigest()
     ids = torch.tensor(ByteTokenizer().encode(corpus), dtype=torch.long)
-    split = max(config.context_length + 2, int(ids.numel() * 0.9))
+    split = max(config.context_length + 2, int(ids.numel() * 0.95))
     validation = ids[split:]
     if validation.numel() <= config.context_length + 1:
         raise ValueError("Held-out validation partition is too small.")
