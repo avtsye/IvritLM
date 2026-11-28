@@ -11,7 +11,7 @@ permissions:
 
 jobs:
   dispatch:
-    if: github.actor == 'avtsye'
+    if: github.actor == 'avtsye' && contains(github.event.issue.body, 'IVRITLM_DASHBOARD_REQUEST:')
     runs-on: ubuntu-latest
     steps:
       - name: Validate request and dispatch selected workflow
