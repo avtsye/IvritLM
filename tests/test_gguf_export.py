@@ -4,7 +4,7 @@ import torch
 from ivritlm.config import ModelConfig
 from ivritlm.model import IvritLM
 from scripts.export_hf import bytes_to_unicode, export
-from scripts.patch_llama_cpp import patch
+from scripts.patch_llama_cpp import patch, PRETOKENIZER_SIGNATURE, GPT2_VOCAB_BLOCK, WRITER_BLOCK
 
 
 def test_gpt2_byte_mapping_is_lossless():
