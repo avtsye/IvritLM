@@ -88,6 +88,25 @@
       renderRuns(data.workflow_runs||[]);
     }catch(e){$("runs").textContent=e.message;$("runs").className="empty";}
   }
+  function renderModelRegistry(items){
+    const root=$("model-registry-list");
+    root.replaceChildren();
+    const candidates=items.filter(run=>/incremental pretraining|chat fine-tuning|cpu training and gguf smoke test/i.test(run.name||"")).slice(0,8);
+    if(!candidates.length){
+      const p=document.createElement("p");p.className="empty";p.textContent="לא נמצאו ריצות אימון אחרונות.";root.append(p);return;
+    }
+    for(const run of candidates){
+      const row=document.createElement("div");row.className="model-version-row";
+      const info=document.createElement("div");
+      const name=document.createElement("strong");name.textContent=run.display_title||run.name;
+      const meta=document.createElement("small");meta.textContent="ריצה #"+run.run_number+" · "+new Date(run.created_at).toLocaleString("he-IL");
+      info.append(name,meta);
+      const state=document.createElement("span");state.className="run-state "+(run.conclusion||run.status);state.textContent=run.conclusion||run.status;
+      const button=document.createElement("button");button.type="button";button.className="button button-outline button-small";button.textContent="גרסה ותוצרים";
+      button.addEventListener("click",()=>showRun(run));
+      row.append(info,state,button);root.append(row);
+    }
+  }
   function renderRuns(items){
     const root=$("runs");root.replaceChildren();root.className="";
     $("stat-runs").textContent=String(items.length);
@@ -108,6 +127,7 @@
       const details=document.createElement("button");details.type="button";details.className="button button-quiet button-small";details.textContent="פרטים";details.addEventListener("click",()=>showRun(run));
       actions.append(state,details);row.append(left,actions);root.append(row);
     }
+    renderModelRegistry(items);
   }
   async function downloadApi(path,name){
     const response=await fetch("https://api.github.com"+path,{headers:{"Authorization":"Bearer "+token,"Accept":"application/vnd.github+json","X-GitHub-Api-Version":"2022-11-28"}});
