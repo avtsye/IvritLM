@@ -12,17 +12,23 @@
 - **Incremental training:** restores model weights, optimizer state, global step, and RNG state; each run adds the requested number of optimizer steps. Training reserves separate train, validation, and untouched final holdout partitions. Metrics include loss, perplexity, elapsed time, and estimated tokens/second.
 - **Persistence:** Google Drive stores checkpoints, tokenizer metadata, manifests, metrics, GGUF files, and corpus candidates. GitHub Actions artifacts are a 14-day secondary copy.
 - **Source intake:** bounded public GitHub repositories, web pages, pasted text, and TXT files can be converted into Hebrew corpus candidates, deduplicated, provenance-tracked, and saved to Drive. Before every pretraining run, `scripts/build_drive_corpus.py` recursively scans the configured Drive folder, imports supported text files, PDF, DOCX, and Google Docs, normalizes and deduplicates content, and creates a run-specific corpus plus provenance manifest. Generated model archives and root metadata are excluded. The newest cumulative `IvritLM Corpora/hebrew-corpus-*.txt` snapshot is included and split back into source documents; older snapshots are skipped so history is not duplicated. A file-read error aborts the run rather than silently training on a partial corpus. Scanned-image PDFs are not OCRed. Rights must be reviewed manually.
-- **Admin dashboard:** static files are served through raw.githack. The dashboard reads public workflow history from GitHub and opens GitHub Actions workflow pages for manual execution. It includes source intake, full-Drive pretraining, training precision controls, evaluation and experiment entry points. There is no Render server and no GitHub token in browser code.
-- **Independent language modules:** the dashboard can create isolated modules by ID. Each module has its own checkpoint, GGUF, model configuration, and Drive registry manifest; `default` continues the original IvritLM checkpoint.
+- **Admin dashboard:** static files are served through Raw.githack. The dashboard is token-free and public: it opens structured GitHub Issue Forms for requests, links to official GitHub Actions workflow pages for execution, and reads public workflow history. No GitHub App, Client ID, PAT, Render service, or credential in browser code is required.
+- **Independent language modules:** the training workflows support module IDs so checkpoints and Drive registry manifests can be kept separate; verify workflow inputs before starting a new module.
 - **GGUF:** exports through a GPT-2-compatible bridge and the pinned llama.cpp converter. A valid GGUF header alone is not runtime proof; the complete workflow must load and run inference before publishing.
-- **Evaluation:** every pretraining run calculates next-byte loss and perplexity on an untouched final 5% holdout and stores the report beside the model version. A reproducible Tiny/Small/Medium experiment workflow compares model sizes on the same Drive corpus. This is not yet a comprehensive Hebrew language or conversational benchmark.
+- **Evaluation:** pretraining calculates next-byte loss and perplexity on a holdout and stores a report beside the model version. A Tiny/Small/Medium experiment workflow compares model sizes on the same Drive corpus. This is not yet a comprehensive Hebrew language or conversational benchmark.
 - **Compute:** GitHub-hosted CPU is suitable only for tiny experiments. Real pretraining needs a substantially larger approved corpus and suitable compute.
 
 ## Dashboard and workflow operation
 
-Open the [Raw.githack dashboard](https://raw.githack.com/avtsye/IvritLM/main/site/index.html). The dashboard remains a static Raw.githack page and uses a least-privilege GitHub App Device Flow for direct operations. Configure an app with Actions read/write and Contents read, install it only on this repository, enable Device Flow, and enter its public Client ID in the dashboard. The dashboard dispatches workflows, displays job steps, downloads logs and artifacts, and can cancel or retry runs. The short-lived access token exists only in page memory and is never persisted. Only the allowlisted GitHub account avtsye can use the control panel. See the Hebrew GitHub App setup guide at docs/GITHUB_APP_SETUP.he.md.
+Open the [Raw.githack dashboard](https://raw.githack.com/avtsye/IvritLM/main/site/index.html).
 
-The four Google Drive values remain stored as GitHub repository Actions secrets. No `GH_TOKEN`, `ADMIN_KEY`, or Render environment is required.
+The dashboard uses two separate GitHub surfaces:
+- **Issues** for source requests, training/evaluation requests, bug reports, and feature suggestions.
+- **Actions** for manually starting source intake, text ingestion, pretraining, chat tuning, Drive audit, evaluation, and experiments.
+
+Opening Issues requires a GitHub account. Starting workflows requires the account to have repository Actions permissions. The dashboard itself requires no login or token and cannot grant permissions. Public Issue content is never executed automatically; a maintainer reviews requests before starting workflows.
+
+The four Google Drive values remain stored as GitHub repository Actions secrets. Never put them in the dashboard or an Issue.
 
 ## One-time Google Drive setup
 
@@ -40,12 +46,13 @@ The actual trained weights are not committed to this Git repository and are not 
 
 ## Repository map
 
-- `.github/workflows/` — CI, source intake, smoke training, and manual incremental pretraining.
-- `configs/` — experiment configuration examples.
+- `.github/workflows/` — CI, source intake, smoke training, and manual training/evaluation workflows.
+- `.github/ISSUE_TEMPLATE/` — structured request forms for the management dashboard.
 - `data/smoke/` — synthetic test text only; not training data.
 - `docs/` — architecture, data policy, operations, and maintenance guides.
 - `ivritlm/` — tokenizer, Transformer, configuration, and training loop.
 - `scripts/` — training, Drive storage/authentication, and GGUF export.
+- `site/` — static Raw.githack management dashboard.
 - `tests/` — automated tests.
 
 ## Limitations and next milestones
