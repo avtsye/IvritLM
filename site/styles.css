@@ -1,4 +1,3 @@
-@import url('https://fonts.googleapis.com/css2?family=Heebo:wght@400;500;600;700;800&display=swap');
 :root{color-scheme:light;--ink:#172522;--muted:#687872;--line:#e2e9e5;--paper:#f5f8f6;--white:#fff;--green:#176b52;--green-dark:#10513e;--mint:#e8f2ed;--nav:#101d1b;--gold:#9b702b;--red:#a33d38;--shadow:0 10px 30px rgba(24,48,39,.055)}
 *{box-sizing:border-box}
 html{scroll-behavior:smooth;scroll-padding-top:88px}
