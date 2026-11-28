@@ -10,6 +10,24 @@ ADMIN_KEY = os.environ.get("ADMIN_KEY", "")
 API = "https://api.github.com"
 ALLOWED_WORKFLOWS = {"train.yml", "pretrain.yml", "ingest-text.yml", "chat-tuning.yml"}
 
+ALLOWED_ORIGINS = {"https://raw.githack.com"}
+
+@app.before_request
+def handle_api_preflight():
+    if request.method == "OPTIONS" and request.path.startswith("/api/"):
+        return ("", 204)
+
+@app.after_request
+def add_cors_headers(response):
+    origin = request.headers.get("Origin", "")
+    if origin in ALLOWED_ORIGINS and request.path.startswith("/api/"):
+        response.headers["Access-Control-Allow-Origin"] = origin
+        response.headers["Access-Control-Allow-Methods"] = "GET, POST, OPTIONS"
+        response.headers["Access-Control-Allow-Headers"] = "Content-Type, X-Admin-Key"
+        response.headers["Access-Control-Max-Age"] = "600"
+        response.headers["Vary"] = "Origin"
+    return response
+
 def authorized():
     supplied = request.headers.get("X-Admin-Key", "")
     return bool(ADMIN_KEY and supplied and __import__("hmac").compare_digest(supplied, ADMIN_KEY))
