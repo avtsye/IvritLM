@@ -1,0 +1,8 @@
+blank_issues_enabled: false
+contact_links:
+  - name: תיעוד והוראות שימוש
+    url: https://github.com/avtsye/IvritLM/blob/main/docs/TRAINING.he.md
+    about: לפני פתיחת בקשה, אפשר לעיין במדריך ההפעלה.
+  - name: מעקב אחר תהליכי GitHub Actions
+    url: https://github.com/avtsye/IvritLM/actions
+    about: צפייה בריצות, ביומנים ובתוצרים.
