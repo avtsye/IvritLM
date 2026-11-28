@@ -37,9 +37,19 @@ def test_llama_cpp_patch_is_guarded_and_idempotent(tmp_path):
     converter = tmp_path / "conversion"
     converter.mkdir()
     base = converter / "base.py"
-    base.write_text("    def get_vocab_base_pre(self, tokenizer) -> str:\n        return 'unknown'\n", encoding="utf-8")
+    base.write_text(
+        PRETOKENIZER_SIGNATURE + "        return 'unknown'\n\n" + GPT2_VOCAB_BLOCK,
+        encoding="utf-8",
+    )
+    writer = tmp_path / "gguf-py" / "gguf" / "gguf_writer.py"
+    writer.parent.mkdir(parents=True)
+    writer.write_text(WRITER_BLOCK, encoding="utf-8")
+
     assert patch(tmp_path) is True
     assert patch(tmp_path) is False
     source = base.read_text(encoding="utf-8")
     assert 'return "gpt-2"' in source
-    assert source.count("ivritlm_tokenizer.json") == 1
+    assert source.count("ivritlm_tokenizer.json") == 2
+    writer_source = writer.read_text(encoding="utf-8")
+    assert "GGUFValueType.STRING" in writer_source
+    assert writer_source.count("Keys.Tokenizer.MERGES") == 1
