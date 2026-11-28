@@ -74,7 +74,7 @@ def walk(session, parent_id, parent_path=""):
         if item.get("mimeType") == FOLDER_MIME:
             if name not in SKIP_FOLDER_NAMES:
                 yield from walk(session, item["id"], path)
-        elif name not in SKIP_FILE_NAMES and not (name.startswith("manifest-") and name.endswith(".json")):
+        elif name not in SKIP_FILE_NAMES and not (name.startswith("latest") and name.endswith(".json")) and not (name.startswith("manifest-") and name.endswith(".json")):
             yield item, path
 
 
