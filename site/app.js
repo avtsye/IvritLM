@@ -249,7 +249,8 @@
       sayPretrain("יש לאשר שבדקת את זכויות המקור ואת תוכן הקורפוס.", true); return;
     }
     const steps = Number($("training-steps").value);
-    const batchSize = Number($("batch-size").value);\n    const accumulation = Number($("gradient-accumulation").value);\n    const mixedPrecision = $("mixed-precision").value;
+    const batchSize = Number($("batch-size").value);
+    const accumulation = Number($("gradient-accumulation").value);\n    const mixedPrecision = $("mixed-precision").value;
     if (corpusPath && (!/^[A-Za-z0-9._/-]+\.txt$/.test(corpusPath) || corpusPath.startsWith("/") || corpusPath.split("/").includes(".."))) {
       sayPretrain("אם מציינים נתיב, יש להזין נתיב יחסי לקובץ TXT ללא '..'. אפשר להשאיר ריק לשימוש בקורפוס האחרון ב-Drive.", true);
       return;
@@ -260,6 +261,10 @@
     }
     if (!Number.isInteger(batchSize) || batchSize < 1 || batchSize > 16) {
       sayPretrain("Batch size חייב להיות בין 1 ל־16.", true);
+      return;
+    }
+    if (!Number.isInteger(accumulation) || accumulation < 1 || accumulation > 128) {
+      sayPretrain("צבירת מנות חייבת להיות בין 1 ל־128.", true);
       return;
     }
     pretrainButton.disabled = true;
@@ -285,6 +290,8 @@
         data_approved:"yes",
         steps:String(steps),
         batch_size:String(batchSize),
+        gradient_accumulation_steps:String(accumulation),
+        mixed_precision:mixedPrecision,
         module_id:moduleId,
         module_name:moduleName,
         context_length:String(contextLength),
