@@ -18,12 +18,16 @@ def main():
     parser.add_argument("--heads", type=int, default=4)
     parser.add_argument("--learning-rate", type=float, default=0.0003)
     parser.add_argument("--seed", type=int, default=42)
+    parser.add_argument("--gradient-accumulation-steps", type=int, default=1)
+    parser.add_argument("--mixed-precision", choices=["auto", "no", "bf16", "fp16"], default="auto")
     parser.add_argument("--device", default="cpu", choices=["cpu", "cuda"])
     args = parser.parse_args()
     model = ModelConfig(context_length=args.context_length, d_model=args.d_model,
                         n_heads=args.heads, n_layers=args.layers)
     training = TrainConfig(steps=args.steps, batch_size=args.batch_size,
-                           learning_rate=args.learning_rate, seed=args.seed)
+                           learning_rate=args.learning_rate, seed=args.seed,
+                           gradient_accumulation_steps=args.gradient_accumulation_steps,
+                           mixed_precision=args.mixed_precision)
     result = train(args.corpus, args.output, model, training, args.device, args.resume)
     print(json.dumps(result, ensure_ascii=False, indent=2))
 
