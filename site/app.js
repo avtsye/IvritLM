@@ -153,13 +153,10 @@
     }
     $("corpus-approved").checked = false;
     textButton.disabled = true;
-    textButton.querySelector("span").textContent = "שומר ב־Google Drive…";
+    textButton.querySelector("span").textContent = "פותח GitHub Actions…";
     try {
       await dispatchWorkflow("ingest-text.yml", {text_content:content, license_ack:"yes"});
-      sayText("נפתח מסך GitHub Actions. יש למלא שם את שדות התהליך ולהפעיל אותו; הטקסט שבטופס זה לא הועבר אוטומטית.");
-      textArea.value = "";
-      textFile.value = "";
-      $("text-license-ack").checked = false;
+      sayText("נפתח מסך GitHub Actions. הטקסט נשאר כאן; העתק אותו והדבק בשדה המתאים במסך שנפתח, מלא את אישור הזכויות ולחץ Run workflow.");
       setTimeout(loadRuns, 2500);
     } catch (e) { sayText(e.message, true); }
     finally {
@@ -180,7 +177,7 @@
     }
     $("corpus-approved").checked = false;
     submit.disabled = true;
-    submit.querySelector("span").textContent = "שולח ל־GitHub…";
+    submit.querySelector("span").textContent = "פותח GitHub Actions…";
     try {
       await dispatchWorkflow(SOURCE_WORKFLOW, {source_url:source.url,source_kind:source.kind,license_ack:"yes"});
       say("נפתח מסך GitHub Actions. יש למלא שם את כתובת המקור, סוג המקור ואישור הזכויות ולהפעיל את התהליך.");
@@ -227,7 +224,7 @@
     }
     $("chat-data-approved").checked = false;
     chatButton.disabled = true;
-    chatButton.querySelector("span").textContent = "מפעיל אימון שיחות…";
+    chatButton.querySelector("span").textContent = "פותח GitHub Actions…";
     try {
       const moduleId = $("chat-module-id").value.trim();
       const moduleName = $("chat-module-name").value.trim();
@@ -266,7 +263,7 @@
       return;
     }
     pretrainButton.disabled = true;
-    pretrainButton.querySelector("span").textContent = "מפעיל אימון…";
+    pretrainButton.querySelector("span").textContent = "פותח GitHub Actions…";
     try {
       const moduleId = $("module-id").value.trim();
       const moduleName = $("module-name").value.trim();
