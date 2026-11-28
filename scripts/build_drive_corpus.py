@@ -12,7 +12,7 @@ from scripts import drive_storage
 
 FOLDER_MIME = "application/vnd.google-apps.folder"
 GOOGLE_DOC_MIME = "application/vnd.google-apps.document"
-SKIP_FOLDER_NAMES = {"IvritLM Models"}
+SKIP_FOLDER_NAMES = {"IvritLM Models", "IvritLM Corpora"}
 TEXT_EXTENSIONS = {
     ".txt", ".md", ".markdown", ".rst", ".html", ".htm", ".csv",
     ".xml", ".json", ".yaml", ".yml", ".log", ".text", ".tsv",
