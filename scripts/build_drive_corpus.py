@@ -111,7 +111,7 @@ def fetch_text(session, item):
         reader = PdfReader(BytesIO(raw))
         text = "\n".join(page.extract_text() or "" for page in reader.pages)
         text = re.sub(r"\n{3,}", "\n\n", text).strip()
-        return text if len(text) >= 40 else None
+        return text if text.strip() else None
     if suffix == ".docx":
         from io import BytesIO
         from docx import Document
@@ -192,7 +192,7 @@ def main():
 
         for document_text, document_path in documents:
             normalized = re.sub(r"\s+", " ", document_text).strip()
-            if len(normalized) < 40:
+            if not normalized:
                 skipped += 1
                 continue
             digest = hashlib.sha256(normalized.encode("utf-8")).hexdigest()
