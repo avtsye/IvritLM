@@ -143,6 +143,7 @@ def main():
             content = fetch_text(session, item)
         except Exception as exc:
             skipped += 1
+            errors.append({"path": relative_path, "error": str(exc)[:300]})
             print(json.dumps({"event": "drive_file_error", "path": relative_path, "error": str(exc)[:300]}, ensure_ascii=False))
             continue
         if not content:
@@ -166,6 +167,10 @@ def main():
         })
         accepted += 1
         total_chars += len(content)
+
+    if errors:
+        preview = "; ".join(str(item["path"]) + ": " + str(item["error"]) for item in errors[:5])
+        raise SystemExit("Drive scan aborted: " + str(len(errors)) + " files could not be read; refusing to train on an incomplete corpus. " + preview)
 
     append_path = Path(args.append_path) if args.append_path else None
     if append_path:
