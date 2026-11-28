@@ -1,0 +1,40 @@
+name: הצעת מקור מידע
+description: הצעת אתר או מאגר לבדיקה לקראת קליטה
+title: "[מקור] "
+labels: ["source-review"]
+body:
+  - type: input
+    id: source_url
+    attributes:
+      label: כתובת המקור
+      description: כתובת HTTPS ציבורית של אתר או מאגר GitHub
+      placeholder: https://
+    validations:
+      required: true
+  - type: dropdown
+    id: source_type
+    attributes:
+      label: סוג המקור
+      options:
+        - אתר אינטרנט
+        - מאגר GitHub
+        - מסמך ציבורי
+        - אחר
+    validations:
+      required: true
+  - type: textarea
+    id: purpose
+    attributes:
+      label: מה כדאי לבדוק במקור?
+      description: תאר בקצרה את התוכן והתרומה האפשרית למאגר
+    validations:
+      required: true
+  - type: checkboxes
+    id: rights
+    attributes:
+      label: זכויות ושימוש
+      options:
+        - label: בדקתי את תנאי השימוש והרישיון ככל שניתן, ואני מבקש בדיקה אנושית לפני כל שימוש
+          required: true
+        - label: לא צירפתי מידע פרטי, סיסמאות או אסימוני גישה
+          required: true
