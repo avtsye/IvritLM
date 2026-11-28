@@ -1,7 +1,9 @@
-import hmac
 import ipaddress
 import os
 import re
+import threading
+import time
+from collections import defaultdict, deque
 from urllib.parse import urlsplit
 
 import requests
@@ -12,11 +14,14 @@ app.config["MAX_CONTENT_LENGTH"] = 256 * 1024
 OWNER = "avtsye"
 REPO = "IvritLM"
 GH_TOKEN = os.environ.get("GH_TOKEN", "")
-ADMIN_KEY = os.environ.get("ADMIN_KEY", "")
 API = "https://api.github.com"
 ALLOWED_WORKFLOWS = {"train.yml", "pretrain.yml", "ingest-text.yml", "chat-tuning.yml"}
 ALLOWED_ORIGINS = {"https://raw.githack.com"}
 TIMEOUT = (5, 25)
+DISPATCH_LIMIT = 3
+DISPATCH_WINDOW = 1800
+_dispatch_events = defaultdict(deque)
+_dispatch_lock = threading.Lock()
 
 
 @app.before_request
@@ -40,11 +45,6 @@ def add_cors_headers(response):
     response.headers["X-Content-Type-Options"] = "nosniff"
     response.headers["Cache-Control"] = "no-store" if request.path.startswith("/api/") else "no-cache"
     return response
-
-
-def authorized():
-    supplied = request.headers.get("X-Admin-Key", "")
-    return bool(ADMIN_KEY and supplied and hmac.compare_digest(supplied, ADMIN_KEY))
 
 
 def github(path, method="GET", payload=None):
@@ -168,16 +168,14 @@ def index():
 def health():
     return jsonify({
         "ok": True,
-        "configured": bool(GH_TOKEN and ADMIN_KEY),
+        "configured": bool(GH_TOKEN),
         "github_token_configured": bool(GH_TOKEN),
-        "admin_key_configured": bool(ADMIN_KEY),
+        "authentication_required": False,
     })
 
 
 @app.get("/api/runs")
 def runs():
-    if not authorized():
-        return jsonify({"error": "נדרשת הזדהות מול לוח הניהול."}), 401
     data, error = github(f"/repos/{OWNER}/{REPO}/actions/runs?per_page=8")
     if error:
         return jsonify(error[1]), error[0]
@@ -186,8 +184,6 @@ def runs():
 
 @app.post("/api/dispatch")
 def dispatch():
-    if not authorized():
-        return jsonify({"error": "נדרשת הזדהות מול לוח הניהול."}), 401
     if not request.is_json:
         return jsonify({"error": "יש לשלוח בקשת JSON."}), 415
     body = request.get_json(silent=True)
@@ -197,12 +193,32 @@ def dispatch():
     problem = validate_dispatch(workflow, inputs)
     if problem:
         return jsonify({"error": problem}), 400
+
+    client_ip = request.remote_addr or "unknown"
+    now = time.monotonic()
+    with _dispatch_lock:
+        events = _dispatch_events[client_ip]
+        while events and now - events[0] >= DISPATCH_WINDOW:
+            events.popleft()
+        if len(events) >= DISPATCH_LIMIT:
+            return jsonify({"error": "הגעת למכסת ההפעלות הזמנית. אפשר לנסות שוב בעוד כחצי שעה."}), 429
+
+    active, active_error = github(
+        f"/repos/{OWNER}/{REPO}/actions/runs?status=queued,in_progress&per_page=100"
+    )
+    if active_error:
+        return jsonify(active_error[1]), active_error[0]
+    if any(run.get("status") in ("queued", "in_progress") for run in active.get("workflow_runs", [])):
+        return jsonify({"error": "כבר מתבצעת או ממתינה ריצה במאגר. יש להמתין לסיומה לפני הפעלה נוספת."}), 409
+
     _, error = github(
         f"/repos/{OWNER}/{REPO}/actions/workflows/{workflow}/dispatches",
         "POST", {"ref": "main", "inputs": inputs},
     )
     if error:
         return jsonify(error[1]), error[0]
+    with _dispatch_lock:
+        _dispatch_events[client_ip].append(now)
     return jsonify({"ok": True}), 202
 
 
