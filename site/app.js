@@ -106,6 +106,7 @@
 
   document.addEventListener("DOMContentLoaded", () => {
     initNavigation();
+    initDashboardRunner();
     $("activity-refresh").addEventListener("click", loadRuns);
     loadRuns();
     window.setInterval(loadRuns, 60000);
