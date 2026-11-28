@@ -97,7 +97,7 @@ def fetch_text(session, item):
             return None
         size = int(item.get("size") or 0)
         if size > MAX_FILE_BYTES:
-            return None
+            raise RuntimeError(f"File exceeds the {MAX_FILE_BYTES} byte extraction limit.")
         response = session.get(
             f"{drive_storage.API}/files/{item['id']}",
             params={"alt": "media", "supportsAllDrives": "true"},
@@ -120,7 +120,7 @@ def fetch_text(session, item):
         text = re.sub(r"\n{3,}", "\n\n", text).strip()
         return text if len(text) >= 40 else None
     if len(raw) > MAX_FILE_BYTES:
-        return None
+        raise RuntimeError(f"Downloaded file exceeds the {MAX_FILE_BYTES} byte extraction limit.")
     for encoding in ("utf-8-sig", "utf-16", "windows-1255", "cp1252"):
         try:
             text = raw.decode(encoding)
