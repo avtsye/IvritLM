@@ -17,6 +17,16 @@ on:
         required: true
         default: "4"
         type: string
+      module_id:
+        description: Independent model module ID (default keeps the original IvritLM model)
+        required: true
+        default: "default"
+        type: string
+      module_name:
+        description: Human-readable model module name
+        required: true
+        default: "IvritLM"
+        type: string
       data_approved:
         description: Confirm rights to use this conversation dataset for model training
         required: true
@@ -38,6 +48,8 @@ jobs:
     timeout-minutes: 120
     env:
       PYTHONPATH: .
+      IVRITLM_MODULE_ID: ${{ inputs.module_id }}
+      IVRITLM_MODULE_NAME: ${{ inputs.module_name }}
     steps:
       - name: Checkout IvritLM
         uses: actions/checkout@v4
