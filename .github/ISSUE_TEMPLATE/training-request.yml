@@ -1,0 +1,41 @@
+name: בקשת תהליך אימון או בדיקה
+description: בקשה לתזמון אימון, התאמת שיחה, הערכה או ניסוי
+title: "[תהליך] "
+labels: ["workflow-request"]
+body:
+  - type: dropdown
+    id: workflow
+    attributes:
+      label: סוג התהליך המבוקש
+      options:
+        - אימון שפה בסיסי
+        - התאמת שיחה
+        - הערכת מודל
+        - השוואת תצורות
+        - סריקת Google Drive
+        - קליטת מקור או טקסט
+    validations:
+      required: true
+  - type: input
+    id: module_id
+    attributes:
+      label: מזהה מודול (אם רלוונטי)
+      placeholder: default
+    validations:
+      required: false
+  - type: textarea
+    id: details
+    attributes:
+      label: מטרת התהליך והפרמטרים הרצויים
+      description: אין להדביק כאן נתונים, טקסטים פרטיים או סודות. תאר רק את הבקשה.
+    validations:
+      required: true
+  - type: checkboxes
+    id: approval
+    attributes:
+      label: אישור לבדיקה
+      options:
+        - label: אני מבין שפתיחת הבקשה אינה מפעילה אימון; מפעיל מורשה יבדוק ויפעיל ידנית
+          required: true
+        - label: בדקתי זכויות שימוש ופרטיות של הנתונים המיועדים
+          required: true
