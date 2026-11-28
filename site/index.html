@@ -113,6 +113,7 @@
           <form id="pretrain-form">
             <div class="two-fields"><div><label for="module-id">מזהה מודול</label><input id="module-id" type="text" value="default" pattern="default|[a-z0-9][a-z0-9-]{1,39}" maxlength="40" required></div><div><label for="module-name">שם המודול</label><input id="module-name" type="text" value="IvritLM" maxlength="80" required></div></div>
             <div class="field-note">בחר default להמשך המודל הקיים, או מזהה חדש באנגלית קטנה כדי ליצור מודל עצמאי עם checkpoint ותיקיית Drive נפרדים.</div>
+            <label for="model-preset">תבנית יצירת מודל</label><select id="model-preset"><option value="custom">הגדרה ידנית</option><option value="tiny">Tiny CPU</option><option value="small">Small CPU</option><option value="medium">Medium CPU</option></select><div class="field-note">בחירת תבנית ממלאת אוטומטית את ממדי המודל; אפשר לשנות אותם ידנית לאחר מכן.</div>
             <div class="two-fields">
               <div><label for="module-context">אורך הקשר</label><input id="module-context" type="number" min="32" max="512" value="128" required></div>
               <div><label for="module-width">רוחב המודל</label><input id="module-width" type="number" min="32" max="256" value="128" required></div>
