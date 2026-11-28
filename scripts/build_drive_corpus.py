@@ -13,9 +13,10 @@ from scripts import drive_storage
 FOLDER_MIME = "application/vnd.google-apps.folder"
 GOOGLE_DOC_MIME = "application/vnd.google-apps.document"
 SKIP_FOLDER_NAMES = {"IvritLM Models", "IvritLM Corpora"}
+SKIP_FILE_NAMES = {"latest.json"}
 TEXT_EXTENSIONS = {
     ".txt", ".md", ".markdown", ".rst", ".html", ".htm", ".csv",
-    ".xml", ".json", ".yaml", ".yml", ".log", ".text", ".tsv",
+    ".xml", ".json", ".yaml", ".yml", ".log", ".text", ".tsv", ".pdf", ".docx",
 }
 TEXT_MIME_PREFIXES = ("text/",)
 TEXT_MIMES = {
@@ -73,7 +74,7 @@ def walk(session, parent_id, parent_path=""):
         if item.get("mimeType") == FOLDER_MIME:
             if name not in SKIP_FOLDER_NAMES:
                 yield from walk(session, item["id"], path)
-        else:
+        elif name not in SKIP_FILE_NAMES and not (name.startswith("manifest-") and name.endswith(".json")):
             yield item, path
 
 
@@ -133,6 +134,7 @@ def main():
     seen = set()
     scanned = accepted = duplicates = skipped = 0
     total_chars = 0
+    errors = []
 
     sources = list(walk(session, root_id))
     for item, relative_path in sources:
