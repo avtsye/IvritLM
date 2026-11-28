@@ -78,7 +78,7 @@ jobs:
               "drive-audit.yml": { required: [], validate: p => Object.keys(p).length === 0 }
             };
 
-            if (!request || request.version !== 1 || !workflows[request.workflow]) {
+            if (!request || request.version !== 1 || !Object.hasOwn(workflows, request.workflow)) {
               throw new Error("Unknown dashboard workflow request.");
             }
             if (request.requested_by !== "avtsye") {
@@ -103,12 +103,16 @@ jobs:
               inputs
             });
 
-            await github.rest.issues.createComment({
-              owner: context.repo.owner,
-              repo: context.repo.repo,
-              issue_number: issue.number,
-              body: `הבקשה אושרה ונשלחה ל־GitHub Actions: **${request.workflow}**. ניתן לעקוב אחר הריצה בדף [Actions](https://github.com/${context.repo.owner}/${context.repo.repo}/actions).`
-            });
+            try {
+              await github.rest.issues.createComment({
+                owner: context.repo.owner,
+                repo: context.repo.repo,
+                issue_number: issue.number,
+                body: `הבקשה אושרה ונשלחה ל־GitHub Actions: **${request.workflow}**. ניתן לעקוב אחר הריצה בדף [Actions](https://github.com/${context.repo.owner}/${context.repo.repo}/actions).`
+              });
+            } catch (error) {
+              core.warning(`Workflow dispatch succeeded, but the confirmation comment could not be posted: ${error.message}`);
+            }
 
       - name: Close invalid dashboard request from repository owner
         if: failure()
