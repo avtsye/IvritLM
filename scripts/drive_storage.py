@@ -315,6 +315,8 @@ def upload_checkpoint():
     module_id = current_module_id()
     latest.update({"module_id": module_id, "module_name": current_module_name(),
                    "module_version": __version__, "checkpoint_module_version": __version__,
+                   "model_config": state.get("model_config", {}),
+                   "tokenizer_type": state.get("tokenizer_type", "unknown"),
                    "checkpoint_version_folder_id": version_folder,
                    "checkpoint_file_id": uploaded["id"], "checkpoint_name": name,
                    "checkpoint_global_step": step, "updated_by": "IvritLM GitHub Actions"})
