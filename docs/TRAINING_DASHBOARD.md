@@ -1,48 +1,41 @@
 # IvritLM management dashboard
 
-## Purpose
+## Static dashboard
 
-The static dashboard in `site/` is served through Raw.githack:
+The dashboard is served through Raw.githack:
 
 https://raw.githack.com/avtsye/IvritLM/main/site/index.html
 
-It does not authenticate users, store credentials, request a GitHub App Client ID, or hold an access token. It reads the latest public GitHub Actions runs through the unauthenticated GitHub REST API.
+It is a public static page. It does not ask for a GitHub password, personal access token, GitHub App Client ID, or store credentials in the browser. It reads recent public Actions runs through the unauthenticated GitHub REST API.
 
-## Operating model
+## Start a workflow from the dashboard
 
-The dashboard separates requests from privileged operations:
+1. Select a process in the **Workflow request form** on the dashboard.
+2. Fill in its fields on the dashboard itself.
+3. Press **Continue to GitHub approval**. The page builds a prefilled GitHub Issue URL and opens it in a new tab.
+4. Check the prepared request and press **Submit new issue** in GitHub. This is the one approval action.
+5. The `.github/workflows/dashboard-dispatch.yml` workflow starts from the `issues: opened` event. It verifies that the issue author is exactly the repository owner `avtsye`, checks a versioned payload against a strict workflow/input allowlist, then calls GitHub's workflow-dispatch API for the selected workflow on `main`.
+6. The selected Actions workflow starts automatically. No second Run workflow click is needed. The dashboard's **Recent runs** area refreshes the public Actions history.
 
-1. **GitHub Issues** are used for source requests, training/evaluation requests, bug reports, and feature suggestions. Issue Forms collect structured information and keep a traceable discussion.
-2. **GitHub Actions** remain the execution environment for source intake, text ingestion, pretraining, chat tuning, Drive audit, evaluation, and experiments. The dashboard links to the official workflow pages.
-3. A maintainer reviews each request and starts the appropriate workflow from GitHub. An Issue does not automatically execute code, start training, or trust user-provided data.
-4. Workflow logs and artifacts are visible from the linked run page, subject to GitHub repository visibility and account permissions.
+Only these workflows are accepted by the dispatcher: `train.yml`, `ingest-text.yml`, `pretrain.yml`, `chat-tuning.yml`, `evaluate.yml`, `experiments.yml`, and `drive-audit.yml`. Input types, values, sizes, and selected numeric ranges are checked before dispatch. Issues that do not contain the dashboard payload are ignored. Issues opened by anyone other than `avtsye` are not dispatched.
 
-## Authentication and permissions
+## Important public-data warning
 
-- The dashboard is public and read-only. No password, personal access token, GitHub App, Client ID, or browser credential is required.
-- Creating an Issue requires a GitHub account signed in on GitHub. The user does not authenticate to the dashboard.
-- Starting a workflow requires the signed-in GitHub account to have the necessary repository Actions permissions (normally write access).
-- Repository owners and collaborators manage access through GitHub repository permissions. The dashboard cannot grant permanent access or bypass GitHub authorization.
-- Google Drive credentials remain in GitHub Actions repository secrets and are never exposed to the dashboard.
+The repository is public, and the approval request is a public GitHub Issue. The payload is Base64-encoded only to preserve its structure; this is **not encryption**. Any text or JSONL included in the request is visible to the public. The dashboard limits pasted text and chat JSONL to 1,800 characters because the request is transported in a prefilled URL. Never submit passwords, tokens, personal information, private data, or material that cannot be published. For larger datasets, use a public source URL or a separately reviewed storage process.
 
-## Safety and data handling
+## Security and permissions
 
-- Do not paste private, confidential, copyrighted, or sensitive material into public Issues.
-- Issue forms request source URLs and descriptions, not raw datasets or credentials.
-- An Issue is a request for human review, not approval to train.
-- Workflow dispatch is intentionally manual. Public Issue content is untrusted input and must never be executed automatically.
-- Review source rights, privacy, provenance, and quality before training.
+- The dashboard is not an authentication system and cannot grant access.
+- The dispatcher has an explicit actor guard for `avtsye`; other users' Issues cannot start workflows.
+- The dispatcher only accepts a fixed list of workflow filenames and input names. It does not execute issue text as shell code.
+- The dispatcher uses the workflow's automatically provided `GITHUB_TOKEN` with the minimum required `actions: write`, `issues: write`, and `contents: read` permissions. No user-supplied token is needed.
+- Target workflows continue to validate their own input values, rights acknowledgements, and required repository secrets.
+- Google Drive credentials remain in GitHub Actions repository secrets and are never placed in the dashboard or Issue.
 
-## Workflow entry points
+## Non-automated requests
 
-- Source intake: `.github/workflows/train.yml`
-- Text ingestion: `.github/workflows/ingest-text.yml`
-- Base training: `.github/workflows/pretrain.yml`
-- Chat tuning: `.github/workflows/chat-tuning.yml`
-- Drive audit: `.github/workflows/drive-audit.yml`
-- Evaluation: `.github/workflows/evaluate.yml`
-- Experiments: `.github/workflows/experiments.yml`
+Bug reports and feature suggestions remain ordinary GitHub Issues and do not start workflows. The legacy Issue Forms can still be used for discussions and requests that do not need immediate execution.
 
-## Public API limitations
+## Workflow history
 
-Recent run history is read without authentication. GitHub may rate-limit anonymous API requests; if the dashboard cannot refresh, use the direct Actions link. No private repository information or secrets are queried.
+Recent run history is read anonymously from the public GitHub Actions API. GitHub may rate-limit anonymous requests; if refresh fails, use the direct Actions link.
