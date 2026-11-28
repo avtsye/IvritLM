@@ -8,6 +8,19 @@
   $("chat-data-approved").checked = false;
   const form = $("train-form"), submit = $("submit-btn"), message = $("form-message"), runs = $("runs");
   const pretrainForm = $("pretrain-form"), pretrainButton = $("pretrain-btn"), pretrainMessage = $("pretrain-message");
+  const modelPresets = {
+    tiny: {context:64, width:32, layers:1, heads:2},
+    small: {context:128, width:64, layers:2, heads:4},
+    medium: {context:256, width:128, layers:4, heads:4}
+  };
+  $("model-preset").addEventListener("change", () => {
+    const preset = modelPresets[$("model-preset").value];
+    if (!preset) return;
+    $("module-context").value = preset.context;
+    $("module-width").value = preset.width;
+    $("module-layers").value = preset.layers;
+    $("module-heads").value = preset.heads;
+  });
 
   function say(text, error = false) {
     message.textContent = text;
