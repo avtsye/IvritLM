@@ -15,10 +15,10 @@
   </a>
   <nav class="top-links" aria-label="קישורים">
     <a href="https://github.com/avtsye/IvritLM" target="_blank" rel="noreferrer">מאגר הקוד</a>
-    <a href="https://github.com/avtsye/IvritLM/actions" target="_blank" rel="noreferrer">פעילות וריצות</a>
+    <a href="#activity">פעילות וריצות</a>
     <a href="https://github.com/avtsye/IvritLM/blob/main/docs/TRAINING.he.md" target="_blank" rel="noreferrer">מדריך הפעלה</a>
   </nav>
-  <span class="service-pill" id="service-status" role="status"><i></i> בודק חיבור…</span>
+  <div class="auth-controls"><span id="auth-user" class="auth-user">לא מחובר</span><button type="button" id="github-login" class="button button-primary button-small">התחברות עם GitHub</button><button type="button" id="github-logout" class="button button-quiet button-small" hidden>יציאה</button><span id="service-status" class="service-pill">GitHub</span></div>
 </header>
 <div class="shell">
   <aside class="sidebar">
@@ -32,9 +32,9 @@
     <a class="side-link" href="#experiments"><span>⚗</span> ניסויים והשוואות</a>
     <a class="side-link" href="#activity"><span>◷</span> פעילות וריצות</a>
     <div class="sidebar-bottom">
-      <div class="side-caption">חיבור ישיר ל־GitHub</div>
+      <div class="side-caption">חיבור מאובטח</div>
       <button type="button" id="refresh-runs" class="button button-quiet button-full">רענון נתונים וריצות ↻</button>
-      <p>הלוח סטטי; הפעלת Workflows ואישורם מתבצעים בחשבון GitHub שלך.</p>
+      <p>האסימון נשאר בזיכרון הדף בלבד.</p>
     </div>
   </aside>
   <main class="main">
@@ -61,11 +61,11 @@
       <article class="card setup-card">
         <div class="card-heading"><div><div class="eyebrow">SETUP</div><h2>הגדרה חד־פעמית</h2></div><span class="tag">נדרש לפני ההפעלה</span></div>
         <div class="setup-grid">
-          <div><b>1. הפעלה ללא שרת חיצוני</b><p>הדף נטען מ־raw.githack.com וקורא מידע ציבורי מ־GitHub. אין שרת חיצוני ואין טוקן GitHub בדפדפן.</p></div>
-          <div><b>2. Google Drive</b><p>הוסף ב־GitHub Secrets את DRIVE_CLIENT_ID, DRIVE_CLIENT_SECRET, DRIVE_REFRESH_TOKEN ו־DRIVE_FOLDER_ID.</p></div>
-          <div><b>3. אימות</b><p>לוח הניהול פתוח לשימוש מיידי. ניתן להתחיל באיסוף נתונים או ביצירת מודול.</p></div>
+          <div><b>1. GitHub App</b><p>נדרשת אפליקציה עם Device Flow והרשאת Actions לקריאה וכתיבה, המותקנת רק במאגר IvritLM.</p></div>
+          <div><b>2. Google Drive</b><p>הוסף את DRIVE_CLIENT_ID, DRIVE_CLIENT_SECRET, DRIVE_REFRESH_TOKEN ו־DRIVE_FOLDER_ID ב־GitHub Secrets.</p></div>
+          <div><b>3. התחברות</b><p>התחבר בחשבון GitHub המורשה. אין צורך בסיסמת מערכת או ב־Personal Access Token.</p></div>
         </div>
-        <a href="https://github.com/avtsye/IvritLM/blob/main/docs/TRAINING.he.md" target="_blank" rel="noreferrer">למדריך המלא בעברית ↗</a>
+        <div class="app-setup"><label for="github-app-client-id">GitHub App Client ID</label><input id="github-app-client-id" type="text" autocomplete="off" spellcheck="false" placeholder="Client ID ציבורי"><div class="field-note">מזהה ציבורי בלבד, לא סוד ולא אסימון. נשמר מקומית בדפדפן.</div><button type="button" id="save-app-client-id" class="button button-outline">שמירת מזהה אפליקציה</button><p id="auth-message" class="form-message" role="status"></p></div><a href="https://github.com/avtsye/IvritLM/blob/main/docs/GITHUB_APP_SETUP.he.md" target="_blank" rel="noreferrer">מדריך חיבור GitHub ↗</a>
       </article>
     </section>
 
@@ -102,7 +102,7 @@
         <div class="review-icon">✓</div><div><h3>אישור לפני אימון</h3><p>פתח את תוצרי הריצה האחרונה באזור הפעילות, בדוק את הקובץ corpus.txt ואת manifest המקורות, ורק אז סמן את האישור במסך האימון. האישור אינו מחליף בדיקת זכויות עצמאית.</p></div>
         <a href="https://github.com/avtsye/IvritLM/actions" target="_blank" rel="noreferrer">פתיחת תוצרי הריצות ↗</a>
       </article>
-      <article class="card info-card"><h3>מה נבדק אוטומטית?</h3><ul><li>סינון טקסט עם שיעור מינימלי של אותיות עבריות.</li><li>הסרת תכני HTML שאינם טקסט עיקרי.</li><li>מניעת כפילויות בתוך אצוות האיסוף ובין אצוות.</li><li>תיעוד כתובת המקור וחתימת הקורפוס.</li></ul><p class="warning-text">אין עדיין עורך קורפוס בדפדפן או תצוגה מקדימה ישירה של קובצי Drive. בדיקת התוכן נעשית דרך תוצרי GitHub Actions.</p></article>
+      <article class="card info-card"><h3>סריקת Drive ובדיקת המאגר</h3><p>סריקה עצמאית של כל תיקיית Drive בלי להתחיל אימון.</p><button type="button" id="drive-audit-btn" class="button button-primary">סריקת Drive והפקת דוח</button><p id="drive-audit-message" class="form-message" role="status"></p></article><article class="card info-card"><h3>מה נבדק אוטומטית?</h3><ul><li>סינון טקסט עם שיעור מינימלי של אותיות עבריות.</li><li>הסרת תכני HTML שאינם טקסט עיקרי.</li><li>מניעת כפילויות בתוך אצוות האיסוף ובין אצוות.</li><li>תיעוד כתובת המקור וחתימת הקורפוס.</li></ul><p class="warning-text">אין עדיין עורך קורפוס בדפדפן או תצוגה מקדימה ישירה של קובצי Drive. בדיקת התוכן נעשית דרך תוצרי GitHub Actions.</p></article>
     </section>
 
     <section id="training" class="page-section">
@@ -151,7 +151,7 @@
         <article class="card model-card"><div class="model-symbol">GGUF</div><h3>ייצוא מודל</h3><p>תהליכי האימון מייצאים checkpoint, קובץ GGUF, מדדים ומניפסט. ה־GGUF מועלה ל־Google Drive רק לאחר בדיקת טעינה ויצירת פלט ב־llama.cpp.</p><a href="https://drive.google.com/drive/u/0/" target="_blank" rel="noreferrer">פתיחת Google Drive ↗</a></article>
         <article class="card model-card"><div class="model-symbol">CPU</div><h3>בדיקת הרצה</h3><p>בדיקת Smoke Test טוענת מודל שנוצר ומבקשת יצירת טקסט קצר. הצלחת הייצוא בלבד אינה נחשבת לאימות.</p><a href="https://github.com/avtsye/IvritLM/actions/workflows/smoke-train.yml" target="_blank" rel="noreferrer">ריצת בדיקת GGUF ↗</a></article>
       </div>
-      <article class="card"><h3>סטטוס אמינות</h3><p id="model-validation-state" class="validation-state">לא התקבלה עדיין הוכחה עדכנית לטעינת מודל ולהרצת יצירת טקסט.</p><p class="field-note">רשימת מודלים מתוך Google Drive ותצוגת מדדים בתוך הדפדפן עדיין אינן מחוברות. קישורי התוצרים זמינים דרך ריצות GitHub Actions.</p></article>
+      <article class="card"><div class="card-heading"><div><h3>סטטוס אמינות</h3><p>מידע מבוסס ריצות ותוצרי מודל.</p></div><button type="button" id="evaluate-btn" class="button button-outline">הערכת המודל האחרון</button></div><p id="evaluate-message" class="form-message" role="status"></p><p id="model-validation-state" class="validation-state">לא התקבלה עדיין הוכחה עדכנית לטעינת מודל ולהרצת יצירת טקסט.</p><p class="field-note">רשימת מודלים מתוך Google Drive ותצוגת מדדים בתוך הדפדפן עדיין אינן מחוברות. קישורי התוצרים זמינים דרך ריצות GitHub Actions.</p></article>
     </section>
 
     <section id="evaluation" class="page-section">
@@ -161,14 +161,14 @@
 
     <section id="experiments" class="page-section">
       <div class="section-heading"><div><div class="eyebrow">06 / EXPERIMENTS</div><h2>ניסויים והשוואות</h2><p>השוואת תצורות, גדלי מודל וקצב למידה לפני בחירת תצורת אימון קבועה.</p></div></div>
-      <article class="card"><h3>השוואת גדלי מודל</h3><p>הפעלת ניסוי סורקת מחדש את כל תיקיית Drive, יוצרת קורפוס אחיד ומשווה Tiny, Small ו־Medium על אותו חומר ובאותו תקציב צעדים. תוצאות JSON נשמרות כתוצר GitHub Actions.</p><a href="https://github.com/avtsye/IvritLM/actions/workflows/experiments.yml" target="_blank" rel="noreferrer">פתיחת מעבדת הניסויים ב־GitHub Actions ↗</a></article>
+      <article class="card"><h3>השוואת גדלי מודל</h3><p>סריקת Drive והשוואת תצורות על אותו חומר.</p><form id="experiments-form"><div class="two-fields"><div><label for="experiment-steps">צעדים לכל מודל</label><input id="experiment-steps" type="number" min="1" max="100" value="10" required></div><div><label for="experiment-preset">מודל מרבי</label><select id="experiment-preset"><option value="tiny">Tiny</option><option value="small" selected>Small</option><option value="medium">Medium</option></select></div></div><div class="check"><input id="experiment-approved" type="checkbox" required><label for="experiment-approved">בדקתי את זכויות השימוש ומאשר ניסוי.</label></div><button type="submit" id="experiments-btn" class="button button-primary">הפעלת הניסוי</button><p id="experiments-message" class="form-message" role="status"></p></form></article>
     </section>
 
     <section id="activity" class="page-section">
       <div class="section-heading"><div><div class="eyebrow">07 / OPERATIONS</div><h2>פעילות וריצות</h2><p>מצב תהליכי האיסוף והאימון, תוצאותיהם וקישורים ליומנים ולתוצרים.</p></div><button id="refresh-runs-secondary" class="button button-outline" type="button">רענון ↻</button></div>
       <article class="card">
         <div class="activity-summary"><span id="activity-summary">יש להתחבר כדי להציג את פעילות המאגר.</span><a href="https://github.com/avtsye/IvritLM/actions" target="_blank" rel="noreferrer">כל הריצות ב־GitHub ↗</a></div>
-        <div id="runs"><p class="empty">לחץ על רענון כדי לקרוא את היסטוריית GitHub Actions הציבורית.</p></div>
+        <div id="runs"><p class="empty">התחבר כדי לנהל תהליכים ולצפות בפרטים.</p></div><div id="run-details" class="run-details" hidden></div>
       </article>
     </section>
     <footer><span>IvritLM · מרכז ניהול מודלי שפה · ללא שרת חיצוני</span><span><a href="https://github.com/avtsye/IvritLM/blob/main/docs/TRAINING.he.md">מדריך בעברית</a> · <a href="https://github.com/avtsye/IvritLM/blob/main/docs/TRAINING.md">English</a></span></footer>
