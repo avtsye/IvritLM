@@ -344,12 +344,20 @@ def upload_model():
     name = f"ivritlm-step-{step:012d}.gguf"
     uploaded = upload_file(session, model_path, name, parent_id=version_folder)
     upload_file(session, metrics_path, f"metrics-step-{step:012d}.json", parent_id=version_folder)
+    evaluation_path = output / "evaluation.json"
+    if evaluation_path.is_file():
+        evaluation_upload = upload_file(session, evaluation_path, f"evaluation-step-{step:012d}.json", parent_id=version_folder)
+    else:
+        evaluation_upload = None
     latest = load_latest(session)
     latest.update({"module_id": current_module_id(), "module_name": current_module_name(),
                    "model_module_version": __version__,
                    "model_version_folder_id": version_folder,
                    "model_file_id": uploaded["id"], "model_name": name,
                    "model_global_step": step})
+    if evaluation_upload:
+        latest.update({"evaluation_file_id": evaluation_upload["id"],
+                       "evaluation_name": evaluation_upload["name"]})
     save_latest(session, latest)
     print(f"Uploaded GGUF model for module '{current_module_id()}': {name}")
 
