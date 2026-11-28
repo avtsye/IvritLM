@@ -273,6 +273,7 @@ jobs:
             artifacts/pretraining/model.gguf
             artifacts/pretraining/tokenizer.json
             artifacts/pretraining/metrics.json
+            artifacts/pretraining/evaluation.json
             artifacts/pretraining/run-manifest.json
           if-no-files-found: error
           retention-days: 14
