@@ -35,3 +35,17 @@ def test_dashboard_has_all_primary_workflow_forms():
         assert f'id="{form_id}"' in html
     for section_id in ("overview", "sources", "corpus", "training", "models", "activity"):
         assert f'id="{section_id}"' in html
+
+def test_dashboard_never_persists_github_access_tokens():
+    javascript = Path("site/app.js").read_text(encoding="utf-8")
+    assert "localStorage.setItem(APP_ID_KEY" in javascript
+    assert "localStorage.setItem(\"access_token\"" not in javascript
+    assert "localStorage.setItem(\"github_token\"" not in javascript
+    assert "sessionStorage" not in javascript
+
+
+def test_dashboard_dispatches_workflows_directly():
+    javascript = Path("site/app.js").read_text(encoding="utf-8")
+    assert "/actions/workflows/" in javascript
+    assert "window.open" not in javascript
+    assert "workflow_dispatch" not in javascript
