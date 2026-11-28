@@ -1,0 +1,44 @@
+name: דיווח על תקלה
+description: דיווח על בעיה בממשק, בקליטה, באימון או בתוצרים
+title: "[תקלה] "
+labels: ["bug"]
+body:
+  - type: dropdown
+    id: area
+    attributes:
+      label: תחום התקלה
+      options:
+        - דף הניהול
+        - קליטת מקורות
+        - Google Drive
+        - אימון
+        - הערכה וניסויים
+        - ייצוא GGUF
+        - אחר
+    validations:
+      required: true
+  - type: textarea
+    id: expected
+    attributes:
+      label: מה ציפית שיקרה?
+    validations:
+      required: true
+  - type: textarea
+    id: actual
+    attributes:
+      label: מה קרה בפועל?
+    validations:
+      required: true
+  - type: textarea
+    id: reproduce
+    attributes:
+      label: שלבי שחזור וקישור לריצה (אם יש)
+    validations:
+      required: false
+  - type: checkboxes
+    id: privacy
+    attributes:
+      label: פרטיות
+      options:
+        - label: הסרתי מהדיווח אסימונים, סיסמאות, מזהים פרטיים ונתונים רגישים
+          required: true
