@@ -110,4 +110,144 @@
     loadRuns();
     window.setInterval(loadRuns, 60000);
   });
+
+  const workflowTitles = {
+    "train.yml": "סריקת מקור מידע",
+    "ingest-text.yml": "קליטת טקסט",
+    "pretrain.yml": "אימון שפה בסיסי",
+    "chat-tuning.yml": "התאמת שיחה",
+    "evaluate.yml": "הערכת מודל",
+    "experiments.yml": "השוואת תצורות",
+    "drive-audit.yml": "בדיקת Google Drive"
+  };
+
+  function value(id) {
+    return $(id).value.trim();
+  }
+
+  function checked(id) {
+    return $(id).checked;
+  }
+
+  function setVisibleWorkflowFields(workflow) {
+    document.querySelectorAll("[data-workflow-fields]").forEach(fieldset => {
+      const visible = fieldset.dataset.workflowFields === workflow;
+      fieldset.hidden = !visible;
+      fieldset.disabled = !visible;
+    });
+  }
+
+  function collectDashboardInputs(workflow) {
+    switch (workflow) {
+      case "train.yml":
+        if (!checked("source-rights")) throw new Error("יש לאשר זכויות שימוש במקור.");
+        return {
+          source_url: value("source-url"),
+          source_kind: value("source-kind"),
+          license_ack: "yes"
+        };
+      case "ingest-text.yml":
+        if (!checked("ingest-rights")) throw new Error("יש לאשר זכויות שימוש בטקסט.");
+        return { text_content: value("ingest-text"), license_ack: "yes" };
+      case "pretrain.yml":
+        if (!checked("pre-approved")) throw new Error("יש לאשר את זכויות השימוש ואת תוכן הקורפוס.");
+        return {
+          corpus_path: value("pre-corpus"),
+          data_approved: "yes",
+          steps: value("pre-steps"),
+          batch_size: value("pre-batch"),
+          gradient_accumulation_steps: value("pre-grad"),
+          mixed_precision: value("pre-precision"),
+          module_id: value("pre-module-id"),
+          module_name: value("pre-module-name"),
+          context_length: value("pre-context"),
+          d_model: value("pre-width"),
+          layers: value("pre-layers"),
+          heads: value("pre-heads")
+        };
+      case "chat-tuning.yml":
+        if (!checked("chat-approved")) throw new Error("יש לאשר זכויות שימוש בדוגמאות השיחה.");
+        return {
+          chat_jsonl: value("chat-jsonl"),
+          steps: value("chat-steps"),
+          batch_size: value("chat-batch"),
+          module_id: value("chat-module-id"),
+          module_name: value("chat-module-name"),
+          data_approved: "yes"
+        };
+      case "experiments.yml":
+        if (!checked("exp-approved")) throw new Error("יש לאשר את זכויות השימוש ואת הקורפוס.");
+        return {
+          data_approved: "yes",
+          steps: value("exp-steps"),
+          max_preset: value("exp-preset")
+        };
+      case "evaluate.yml":
+      case "drive-audit.yml":
+        return {};
+      default:
+        throw new Error("נבחר תהליך שאינו מוכר.");
+    }
+  }
+
+  function encodeBase64Utf8(text) {
+    const bytes = new TextEncoder().encode(text);
+    let binary = "";
+    for (const byte of bytes) binary += String.fromCharCode(byte);
+    return btoa(binary);
+  }
+
+  function submitDashboardRequest(event) {
+    event.preventDefault();
+    const status = $("dashboard-form-status");
+    const button = event.currentTarget.querySelector('button[type="submit"]');
+    status.classList.remove("error");
+    try {
+      const workflow = value("dashboard-workflow");
+      const inputs = collectDashboardInputs(workflow);
+      const request = {
+        version: 1,
+        requested_by: "avtsye",
+        workflow,
+        inputs
+      };
+      const payload = encodeBase64Utf8(JSON.stringify(request));
+      const title = "[IvritLM dashboard] " + workflowTitles[workflow];
+      const body = [
+        "בקשת הפעלה שנוצרה מתוך אתר הניהול של IvritLM.",
+        "",
+        "לאחר שליחת Issue זה, GitHub יבדוק שהמגיש הוא בעל המאגר ויפעיל את התהליך המתאים.",
+        "",
+        "<!-- IVRITLM_DASHBOARD_REQUEST:" + payload + " -->"
+      ].join("\n");
+      const params = new URLSearchParams({ title, body });
+      const url = "https://github.com/avtsye/IvritLM/issues/new?" + params.toString();
+      if (url.length > 7500) {
+        throw new Error("הנתונים ארוכים מדי לקישור GitHub. קצר את הטקסט או פצל אותו למספר בקשות.");
+      }
+      const link = document.createElement("a");
+      link.href = url;
+      link.target = "_blank";
+      link.rel = "noopener noreferrer";
+      document.body.append(link);
+      link.click();
+      link.remove();
+      status.textContent = "נפתח טופס GitHub ממולא. אשר אותו בלחיצה על Submit new issue; לאחר מכן הריצה תתחיל אוטומטית.";
+      button.disabled = false;
+    } catch (error) {
+      status.textContent = error.message;
+      status.classList.add("error");
+    }
+  }
+
+  function initDashboardRunner() {
+    const selector = $("dashboard-workflow");
+    const form = $("dashboard-request-form");
+    if (!selector || !form) return;
+    setVisibleWorkflowFields(selector.value);
+    selector.addEventListener("change", () => setVisibleWorkflowFields(selector.value));
+    form.addEventListener("submit", submitDashboardRequest);
+  }
+
+
 })();
