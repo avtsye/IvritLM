@@ -34,12 +34,11 @@ See [the Hebrew setup guide](docs/TRAINING.he.md) or [the English guide](docs/TR
 
 ## Start a small training run
 
-1. Prepare a UTF-8 .txt corpus that you are authorized to use for model training.
-2. Do not put private, confidential, personal, gated, or restricted text in this public repository. The current workflow reads a repository-resident corpus, so that file becomes public.
-3. Complete the one-time Drive setup.
-4. Open GitHub → Actions → IvritLM - Incremental Pretraining and GGUF Export → Run workflow.
-5. Supply the repository-relative corpus path and the number of additional training steps.
-6. The workflow restores the latest Drive checkpoint, trains on top of it, saves a new checkpoint, exports GGUF, and uploads the new versioned files to Drive.
+1. Complete the one-time Google Drive setup in [the operations guide](docs/TRAINING.md).
+2. Configure the Render admin API and open the [dashboard](https://raw.githack.com/avtsye/IvritLM/main/site/index.html).
+3. Add a public source URL or paste/upload a UTF-8 TXT text file. The system stores it as a corpus candidate; review its content and usage rights before approving training.
+4. In the dashboard, approve the reviewed corpus, choose the additional training steps, and start pretraining.
+5. The workflow restores the latest Drive checkpoint, trains on top of it, saves a new checkpoint, exports GGUF, attempts a real runtime load/inference check, and uploads versioned files to Drive.
 
 Do not use data/smoke/hebrew_sample.txt as a real training corpus. It exists solely to test that the software executes.
 
