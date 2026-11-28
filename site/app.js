@@ -2,7 +2,7 @@
   "use strict";
   const OWNER = "avtsye", REPO = "IvritLM";
   const SOURCE_WORKFLOW = "train.yml", PRETRAIN_WORKFLOW = "pretrain.yml";
-  const API = "https://ivritlm-admin-t6om.onrender.com/api";
+  const RUNS_API = "https://api.github.com/repos/" + OWNER + "/" + REPO + "/actions/runs?per_page=8";
   const $ = (id) => document.getElementById(id);
   $("corpus-approved").checked = false;
   $("chat-data-approved").checked = false;
@@ -19,27 +19,9 @@
   }
   async function checkHealth() {
     const status = $("service-status");
-    try {
-      const response = await fetch(API + "/health", {cache:"no-store"});
-      if (!response.ok) throw new Error("HTTP " + response.status);
-      const data = await response.json();
-      if (!data.configured) {
-        status.textContent = "שרת זמין · נדרשת הגדרה ב־Render";
-        status.className = "service-pill warning";
-        $("stat-service").textContent = "נדרשת הגדרה";
-      } else {
-        status.textContent = "שרת הניהול מחובר";
-        status.className = "service-pill connected";
-        $("stat-service").textContent = "מחובר";
-      }
-    } catch {
-      status.textContent = "שרת הניהול אינו זמין כרגע";
-      status.className = "service-pill offline";
-      $("stat-service").textContent = "לא זמין";
-    }
-  }
-  function headers() {
-    return {"Content-Type":"application/json"};
+    status.textContent = "מחובר ישירות ל־GitHub Actions";
+    status.className = "service-pill connected";
+    $("stat-service").textContent = "GitHub";
   }
   function validateSource(raw, kind) {
     let u;
@@ -57,18 +39,18 @@
     }
     throw new Error("סוג מקור לא מוכר.");
   }
-  async function request(path, options = {}) {
-    const response = await fetch(API+path,{...options,headers:{...headers(),...(options.headers||{})}});
-    let data = {};
-    try { data = await response.json(); } catch {}
-    if (!response.ok) {
-      if (response.status === 401) throw new Error("סיסמת הניהול שגויה או שפג תוקפה.");
-      throw new Error(data.error || "שגיאת שרת ("+response.status+").");
-    }
-    return data;
+  async function loadWorkflowRuns() {
+    const response = await fetch(RUNS_API, {
+      cache: "no-store",
+      headers: { "Accept": "application/vnd.github+json" }
+    });
+    if (!response.ok) throw new Error("לא ניתן לקרוא את היסטוריית הריצות מ־GitHub (" + response.status + ").");
+    return response.json();
   }
   async function dispatchWorkflow(workflow, inputs) {
-    return request("/dispatch", {method:"POST",body:JSON.stringify({workflow,inputs})});
+    const url = "https://github.com/" + OWNER + "/" + REPO + "/actions/workflows/" + workflow;
+    window.open(url, "_blank", "noopener,noreferrer");
+    return { manual: true, workflow, inputs };
   }
   function render(items) {
     runs.replaceChildren();
@@ -111,7 +93,7 @@
     runs.textContent = "טוען ריצות…";
     runs.className = "empty";
     try {
-      const data = await request("/runs");
+      const data = await loadWorkflowRuns();
       runs.className = "";
       render(data.workflow_runs || []);
     } catch (e) {
@@ -174,7 +156,7 @@
     textButton.querySelector("span").textContent = "שומר ב־Google Drive…";
     try {
       await dispatchWorkflow("ingest-text.yml", {text_content:content, license_ack:"yes"});
-      sayText("הטקסט התקבל. המערכת בונה קורפוס עברי ושומרת אותו ב־Google Drive. לאחר מכן אפשר להפעיל אימון.");
+      sayText("נפתח מסך GitHub Actions. יש למלא שם את שדות התהליך ולהפעיל אותו; הטקסט שבטופס זה לא הועבר אוטומטית.");
       textArea.value = "";
       textFile.value = "";
       $("text-license-ack").checked = false;
@@ -201,7 +183,7 @@
     submit.querySelector("span").textContent = "שולח ל־GitHub…";
     try {
       await dispatchWorkflow(SOURCE_WORKFLOW, {source_url:source.url,source_kind:source.kind,license_ack:"yes"});
-      say("הסריקה התקבלה. הקורפוס יישמר ב־Google Drive כמועמד לאימון. יש לבדוק את זכויות המקור ואת התוכן לפני הפעלת אימון ידנית.");
+      say("נפתח מסך GitHub Actions. יש למלא שם את כתובת המקור, סוג המקור ואישור הזכויות ולהפעיל את התהליך.");
       setTimeout(loadRuns, 2500);
     } catch (e) { say(e.message, true); }
     finally {
@@ -253,7 +235,7 @@
         throw new Error("יש להזין מזהה מודול תקין ושם מודול באורך עד 80 תווים.");
       }
       await dispatchWorkflow("chat-tuning.yml", {chat_jsonl:raw,steps:String(steps),batch_size:String(batch),data_approved:"yes",module_id:moduleId,module_name:moduleName});
-      sayChat("אימון השיחות התקבל. המערכת תמשיך מה-checkpoint האחרון, תשמור גרסה מעודכנת ותנסה ליצור ולהעלות GGUF. אפשר לעקוב באזור הריצות.");
+      sayChat("נפתח מסך GitHub Actions. יש למלא שם את נתוני JSONL, הגדרות האימון ואישור הזכויות ולהפעיל את התהליך.");
       setTimeout(loadRuns, 2500);
     } catch (e) { sayChat(e.message, true); }
     finally {
@@ -313,7 +295,7 @@
         layers:String(layers),
         heads:String(heads)
       });
-      sayPretrain("בקשת האימון התקבלה עבור המודול " + moduleName + " (" + moduleId + "). מזהה חדש ייצור checkpoint נפרד; מזהה default ימשיך את IvritLM הקיים.");
+      sayPretrain("נפתח מסך GitHub Actions. יש למלא שם את הגדרות האימון עבור המודול " + moduleName + " (" + moduleId + ") ולאשר הפעלה.");
       $("corpus-approved").checked = false;
       setTimeout(loadRuns, 3000);
     } catch (e) { sayPretrain(e.message, true); }
