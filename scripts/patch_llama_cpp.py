@@ -37,6 +37,7 @@ WRITER_PATCH = (
 PACK_EMPTY_ARRAY_BLOCK = (
     "            if len(val) == 0:\n"
     '                raise ValueError("Invalid GGUF metadata array. Empty array")\n'
+    "\n"
     "            if sub_type is not None:\n"
 )
 PACK_EMPTY_ARRAY_PATCH = (
