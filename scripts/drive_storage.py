@@ -14,7 +14,7 @@ from google.oauth2.credentials import Credentials
 
 from ivritlm import __version__
 
-SCOPES = ["https://www.googleapis.com/auth/drive.file"]
+SCOPES = [\n    "https://www.googleapis.com/auth/drive.readonly",\n    "https://www.googleapis.com/auth/drive.file",\n]
 API = "https://www.googleapis.com/drive/v3"
 UPLOAD_API = "https://www.googleapis.com/upload/drive/v3/files"
 CHUNK_SIZE = 8 * 1024 * 1024
