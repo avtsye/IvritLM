@@ -30,6 +30,8 @@ class TrainConfig:
     seed: int = 42
     validation_fraction: float = 0.05
     log_interval: int = 10
+    gradient_accumulation_steps: int = 1
+    mixed_precision: str = "auto"
 
     def validate(self):
         if not 1 <= self.steps <= 100000:
@@ -40,3 +42,7 @@ class TrainConfig:
             raise ValueError("learning_rate must be in (0, 0.01].")
         if not 0 < self.validation_fraction < 0.5:
             raise ValueError("validation_fraction must be in (0, 0.5).")
+        if not 1 <= self.gradient_accumulation_steps <= 128:
+            raise ValueError("gradient_accumulation_steps must be between 1 and 128.")
+        if self.mixed_precision not in {"auto", "no", "bf16", "fp16"}:
+            raise ValueError("mixed_precision must be auto, no, bf16, or fp16.")
