@@ -138,7 +138,8 @@
   $("refresh-runs").addEventListener("click", async () => { await checkHealth(); await loadRuns(); });
   const secondaryRefresh = $("refresh-runs-secondary");
   if (secondaryRefresh) secondaryRefresh.addEventListener("click", loadRuns);
-  $("admin-key").addEventListener("change", loadRuns);\n  $("admin-key").addEventListener("keydown", event => { if (event.key === "Enter") loadRuns(); });
+  $("admin-key").addEventListener("change", loadRuns);
+  $("admin-key").addEventListener("keydown", event => { if (event.key === "Enter") loadRuns(); });
   checkHealth();
   setInterval(() => {
     if (document.visibilityState === "visible") checkHealth();
