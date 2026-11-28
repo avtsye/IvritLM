@@ -56,7 +56,8 @@ def test_dispatch_accepts_valid_pretrain_and_calls_github(monkeypatch):
     response = c.post("/api/dispatch", headers={"X-Admin-Key": "test-admin-key"},
                       json={"workflow": "pretrain.yml", "inputs": {
                           "corpus_path": "", "data_approved": "yes", "steps": "10",
-                          "batch_size": "2", "module_id": "default", "module_name": "IvritLM"}})
+                          "batch_size": "2", "module_id": "default", "module_name": "IvritLM",
+                          "context_length": "128", "d_model": "128", "layers": "4", "heads": "4"}})
     assert response.status_code == 202
     assert calls and calls[0][0].endswith("/pretrain.yml/dispatches")
     assert calls[0][2]["inputs"]["module_id"] == "default"
@@ -85,7 +86,8 @@ def test_dispatch_rejects_invalid_module_id(monkeypatch):
     response = c.post("/api/dispatch", headers={"X-Admin-Key": "test-admin-key"},
                       json={"workflow": "pretrain.yml", "inputs": {
                           "corpus_path": "", "data_approved": "yes", "steps": "10",
-                          "batch_size": "2", "module_id": "../other", "module_name": "bad"}})
+                          "batch_size": "2", "module_id": "../other", "module_name": "bad",
+                          "context_length": "128", "d_model": "128", "layers": "4", "heads": "4"}})
     assert response.status_code == 400
 
 
@@ -97,6 +99,18 @@ def test_dispatch_accepts_new_module_id(monkeypatch):
                       json={"workflow": "pretrain.yml", "inputs": {
                           "corpus_path": "", "data_approved": "yes", "steps": "10",
                           "batch_size": "2", "module_id": "hebrew-assistant",
-                          "module_name": "Hebrew Assistant"}})
+                          "module_name": "Hebrew Assistant", "context_length": "256",
+                          "d_model": "192", "layers": "6", "heads": "6"}})
     assert response.status_code == 202
     assert calls[0][2]["inputs"]["module_id"] == "hebrew-assistant"
+
+
+
+def test_dispatch_rejects_incompatible_architecture(monkeypatch):
+    c = client(monkeypatch)
+    response = c.post("/api/dispatch", headers={"X-Admin-Key": "test-admin-key"},
+                      json={"workflow": "pretrain.yml", "inputs": {
+                          "corpus_path": "", "data_approved": "yes", "steps": "10",
+                          "batch_size": "2", "module_id": "tiny-model", "module_name": "Tiny",
+                          "context_length": "128", "d_model": "130", "layers": "4", "heads": "8"}})
+    assert response.status_code == 400
