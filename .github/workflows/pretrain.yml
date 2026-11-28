@@ -35,7 +35,7 @@ on:
         required: true
         default: "auto"
         type: choice
-        options: ["auto", "no", "bf16", "fp16"]
+        options: ["auto", "no", "bf16"]
       module_id:
         description: Independent model module ID (default keeps the original IvritLM model)
         required: true
