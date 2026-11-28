@@ -104,6 +104,8 @@ def fetch_text(session, item):
         )
         response.raise_for_status()
         raw = response.content
+    if len(raw) > MAX_FILE_BYTES:
+        raise RuntimeError(f"Downloaded file exceeds the {MAX_FILE_BYTES} byte extraction limit.")
     suffix = Path(name).suffix.lower()
     if suffix == ".pdf":
         from io import BytesIO
