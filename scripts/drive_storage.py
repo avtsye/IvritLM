@@ -2,6 +2,7 @@
 import argparse
 import json
 import os
+import re
 from pathlib import Path
 
 # Use the operating system trust store while preserving TLS verification.
@@ -134,8 +135,29 @@ def upload_file(session, local_path, remote_name, existing_id=None, parent_id=No
     raise RuntimeError("Drive upload ended without a completion response.")
 
 
-def load_latest(session):
-    matches = list_named(session, "latest.json")
+def current_module_id():
+    value = os.environ.get("IVRITLM_MODULE_ID", "default").strip().lower()
+    if value == "default":
+        return value
+    if not re.fullmatch(r"[a-z0-9][a-z0-9-]{1,39}", value):
+        raise ValueError("IVRITLM_MODULE_ID must be 'default' or a 2-40 character lowercase slug.")
+    return value
+
+
+def current_module_name():
+    value = os.environ.get("IVRITLM_MODULE_NAME", "IvritLM").strip()
+    if not value or len(value) > 80:
+        raise ValueError("IVRITLM_MODULE_NAME must contain 1-80 characters.")
+    return value
+
+
+def module_latest_name():
+    module_id = current_module_id()
+    return "latest.json" if module_id == "default" else f"latest-{module_id}.json"
+
+
+def load_latest(session, filename=None):
+    matches = list_named(session, filename or module_latest_name())
     if not matches:
         return {}
     response = session.get(f"{API}/files/{matches[0]['id']}", params={"alt": "media"})
@@ -150,10 +172,29 @@ def write_temp_json(value):
     return path
 
 
-def save_latest(session, manifest):
-    matches = list_named(session, "latest.json")
-    upload_file(session, write_temp_json(manifest), "latest.json",
+def save_latest(session, manifest, filename=None):
+    name = filename or module_latest_name()
+    matches = list_named(session, name)
+    upload_file(session, write_temp_json(manifest), name,
                 matches[0]["id"] if matches else None, parent_id=folder_id())
+
+
+def ensure_module_folder(session):
+    module_id = current_module_id()
+    if module_id == "default":
+        return ensure_version_folder(session)
+    name = f"module-{module_id}"
+    matches = list_named(session, name)
+    for item in matches:
+        if item.get("mimeType") == "application/vnd.google-apps.folder":
+            return item["id"]
+    response = session.post(f"{API}/files", json={
+        "name": name,
+        "mimeType": "application/vnd.google-apps.folder",
+        "parents": [folder_id()],
+    }, params={"fields": "id,name,mimeType"})
+    response.raise_for_status()
+    return response.json()["id"]
 
 
 def ensure_corpus_folder(session):
@@ -255,13 +296,13 @@ def download_checkpoint():
         return False
     target = Path("artifacts/pretraining/checkpoint.pt")
     download_file(session, file_id, target)
-    print(f"Restored checkpoint from Drive: {latest.get('checkpoint_name', 'checkpoint')} (IvritLM {latest.get('checkpoint_module_version', 'unknown')})")
+    print(f"Restored checkpoint for module '{current_module_id()}': {latest.get('checkpoint_name', 'checkpoint')}")
     return True
 
 
 def upload_checkpoint():
     session = drive_session()
-    version_folder = ensure_version_folder(session)
+    version_folder = ensure_module_folder(session)
     output = Path("artifacts/pretraining")
     checkpoint = output / "checkpoint.pt"
     import torch
@@ -270,7 +311,9 @@ def upload_checkpoint():
     name = f"checkpoint-step-{step:012d}.pt"
     uploaded = upload_file(session, checkpoint, name, parent_id=version_folder)
     latest = load_latest(session)
-    latest.update({"module_version": __version__, "checkpoint_module_version": __version__,
+    module_id = current_module_id()
+    latest.update({"module_id": module_id, "module_name": current_module_name(),
+                   "module_version": __version__, "checkpoint_module_version": __version__,
                    "checkpoint_version_folder_id": version_folder,
                    "checkpoint_file_id": uploaded["id"], "checkpoint_name": name,
                    "checkpoint_global_step": step, "updated_by": "IvritLM GitHub Actions"})
@@ -281,12 +324,12 @@ def upload_checkpoint():
             latest[f"{prefix}_file_id"] = item["id"]
             latest[f"{prefix}_name"] = item["name"]
     save_latest(session, latest)
-    print(f"Uploaded durable checkpoint and tokenizer metadata to IvritLM Models/{__version__}: {name}")
+    print(f"Uploaded durable checkpoint for module '{module_id}' to Drive: {name}")
 
 
 def upload_model():
     session = drive_session()
-    version_folder = ensure_version_folder(session)
+    version_folder = ensure_module_folder(session)
     output = Path("artifacts/pretraining")
     model_path = output / "model.gguf"
     metrics_path = output / "metrics.json"
@@ -296,12 +339,13 @@ def upload_model():
     uploaded = upload_file(session, model_path, name, parent_id=version_folder)
     upload_file(session, metrics_path, f"metrics-step-{step:012d}.json", parent_id=version_folder)
     latest = load_latest(session)
-    latest.update({"model_module_version": __version__,
+    latest.update({"module_id": current_module_id(), "module_name": current_module_name(),
+                   "model_module_version": __version__,
                    "model_version_folder_id": version_folder,
                    "model_file_id": uploaded["id"], "model_name": name,
                    "model_global_step": step})
     save_latest(session, latest)
-    print(f"Uploaded GGUF model to IvritLM Models/{__version__}: {name}")
+    print(f"Uploaded GGUF model for module '{current_module_id()}': {name}")
 
 
 def main():
