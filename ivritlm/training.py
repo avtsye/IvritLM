@@ -77,11 +77,19 @@ def train(corpus_path, output_dir, model_config=None, train_config=None,
         target_mask = torch.tensor([False, *loss_mask, True], dtype=torch.bool)
         if not target_mask.any():
             raise ValueError("Chat loss mask contains no assistant response tokens.")
-    split = max(model_config.context_length + 2, int(ids.numel() * (1 - train_config.validation_fraction)))
-    split = min(split, ids.numel() - 1)
-    train_tokens, val_tokens = ids[:split], ids[split:]
-    train_mask = target_mask[:split] if target_mask is not None else None
-    val_mask = target_mask[split:] if target_mask is not None else None
+    # Keep a final untouched 5% holdout for the standalone evaluator.
+    validation_fraction = train_config.validation_fraction
+    train_end = max(model_config.context_length + 2, int(ids.numel() * (1 - 2 * validation_fraction)))
+    validation_end = max(train_end + model_config.context_length + 2,
+                         int(ids.numel() * (1 - validation_fraction)))
+    train_end = min(train_end, ids.numel() - 2 * (model_config.context_length + 2))
+    validation_end = min(validation_end, ids.numel() - 1)
+    if train_end <= model_config.context_length + 1 or validation_end <= train_end:
+        raise ValueError("Corpus is too short to create train, validation, and untouched holdout partitions.")
+    train_tokens = ids[:train_end]
+    val_tokens = ids[train_end:validation_end]
+    train_mask = target_mask[:train_end] if target_mask is not None else None
+    val_mask = target_mask[train_end:validation_end] if target_mask is not None else None
     if (val_tokens.numel() <= model_config.context_length + 1
             or (val_mask is not None and not val_mask.any())):
         val_tokens = train_tokens
