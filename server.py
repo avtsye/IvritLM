@@ -8,7 +8,7 @@ import requests
 from flask import Flask, jsonify, request, send_from_directory
 
 app = Flask(__name__, static_folder="site", static_url_path="")
-app.config["MAX_CONTENT_LENGTH"] = 70 * 1024
+app.config["MAX_CONTENT_LENGTH"] = 256 * 1024
 OWNER = "avtsye"
 REPO = "IvritLM"
 GH_TOKEN = os.environ.get("GH_TOKEN", "")
@@ -96,7 +96,7 @@ def valid_public_https_url(value):
 
 
 def validate_dispatch(workflow, inputs):
-    if workflow not in ALLOWED_WORKFLOWS or not isinstance(inputs, dict):
+    if not isinstance(workflow, str) or workflow not in ALLOWED_WORKFLOWS or not isinstance(inputs, dict):
         return "בקשת Workflow לא תקינה."
     schemas = {
         "train.yml": {"source_url", "source_kind", "license_ack"},
@@ -191,7 +191,7 @@ def dispatch():
 
 @app.errorhandler(413)
 def request_too_large(_error):
-    return jsonify({"error": "הבקשה גדולה מהמותר (70 KiB)."}), 413
+    return jsonify({"error": "הבקשה גדולה מהמותר (256 KiB)."}), 413
 
 
 @app.errorhandler(400)
