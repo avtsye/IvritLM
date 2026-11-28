@@ -11,7 +11,7 @@
 - **Tokenizer:** deterministic UTF-8 byte tokenizer (258 IDs, including BOS/EOS). It handles Hebrew reliably but is inefficient; a trained Hebrew subword tokenizer remains a next milestone.
 - **Incremental training:** restores model weights, optimizer state, global step, and RNG state; each run adds the requested number of optimizer steps.
 - **Persistence:** Google Drive stores checkpoints, tokenizer metadata, manifests, metrics, GGUF files, and corpus candidates. GitHub Actions artifacts are a 14-day secondary copy.
-- **Source intake:** bounded public GitHub repositories, web pages, pasted text, and TXT files can be converted into Hebrew corpus candidates, deduplicated, provenance-tracked, and saved to Drive. Rights must be reviewed manually; source intake does not itself start training.
+- **Source intake:** bounded public GitHub repositories, web pages, pasted text, and TXT files can be converted into Hebrew corpus candidates, deduplicated, provenance-tracked, and saved to Drive. Before every pretraining run, `scripts/build_drive_corpus.py` recursively scans the configured Drive folder, imports supported text files and Google Docs, normalizes and deduplicates content, and creates a run-specific corpus plus provenance manifest. Generated IvritLM model/corpus archives are excluded to prevent recursive self-ingestion. Rights must be reviewed manually.
 - **Admin dashboard:** static files are served through raw.githack. The dashboard reads public workflow history from GitHub and opens GitHub Actions workflow pages for manual execution. There is no Render server and no GitHub token in browser code.
 - **Independent language modules:** the dashboard can create isolated modules by ID. Each module has its own checkpoint, GGUF, model configuration, and Drive registry manifest; `default` continues the original IvritLM checkpoint.
 - **GGUF:** exports through a GPT-2-compatible bridge and the pinned llama.cpp converter. A valid GGUF header alone is not runtime proof; the complete workflow must load and run inference before publishing.
@@ -25,7 +25,7 @@ The four Google Drive values remain stored as GitHub repository Actions secrets.
 
 ## One-time Google Drive setup
 
-See [the Hebrew setup guide](docs/TRAINING.he.md) or [the English guide](docs/TRAINING.md). The workflow uses a Google OAuth refresh token stored as GitHub Actions secrets; credentials are never committed to this repository.
+See [the Hebrew setup guide](docs/TRAINING.he.md) or [the English guide](docs/TRAINING.md). The workflow uses a Google OAuth refresh token stored as GitHub Actions secrets; credentials are never committed to this repository. Full recursive reading of existing Drive files requires the refresh token to have been granted the `drive.readonly` scope in addition to `drive.file`; an older token authorized only for `drive.file` must be re-authorized before the new full-Drive scan can work.
 
 ## Where the model is stored
 
