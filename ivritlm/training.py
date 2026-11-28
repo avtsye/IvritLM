@@ -77,14 +77,18 @@ def train(corpus_path, output_dir, model_config=None, train_config=None,
         target_mask = torch.tensor([False, *loss_mask, True], dtype=torch.bool)
         if not target_mask.any():
             raise ValueError("Chat loss mask contains no assistant response tokens.")
-    # Keep a final untouched 5% holdout for the standalone evaluator.
+    # Keep separate train, validation, and untouched final holdout partitions.
+    minimum_partition = model_config.context_length + 2
+    if ids.numel() < 3 * minimum_partition:
+        raise ValueError("Corpus is too short for train, validation, and untouched holdout partitions.")
     validation_fraction = train_config.validation_fraction
-    train_end = max(model_config.context_length + 2, int(ids.numel() * (1 - 2 * validation_fraction)))
-    validation_end = max(train_end + model_config.context_length + 2,
-                         int(ids.numel() * (1 - validation_fraction)))
-    train_end = min(train_end, ids.numel() - 2 * (model_config.context_length + 2))
-    validation_end = min(validation_end, ids.numel() - 1)
-    if train_end <= model_config.context_length + 1 or validation_end <= train_end:
+    train_end = min(int(ids.numel() * (1 - 2 * validation_fraction)),
+                    ids.numel() - 2 * minimum_partition)
+    train_end = max(minimum_partition, train_end)
+    validation_end = min(max(train_end + minimum_partition,
+                             int(ids.numel() * (1 - validation_fraction))),
+                         ids.numel() - minimum_partition)
+    if train_end < minimum_partition or validation_end - train_end < minimum_partition:
         raise ValueError("Corpus is too short to create train, validation, and untouched holdout partitions.")
     train_tokens = ids[:train_end]
     val_tokens = ids[train_end:validation_end]
