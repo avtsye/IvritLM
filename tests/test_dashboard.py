@@ -29,27 +29,30 @@ def test_dashboard_dom_ids_are_unique_and_match_javascript():
     assert not missing, f"JavaScript references missing dashboard IDs: {missing}"
 
 
-def test_dashboard_has_only_the_new_primary_workflows():
+def test_dashboard_has_issue_templates_and_actions_entry_points():
     html = Path("site/index.html").read_text(encoding="utf-8")
-    for form_id in ("source-form", "text-form", "pretrain-form", "chat-form", "experiments-form"):
-        assert f'id="{form_id}"' in html
-    for section_id in ("home", "data", "training", "tools", "activity"):
+    javascript = Path("site/app.js").read_text(encoding="utf-8")
+    for template in ("source-request.yml", "training-request.yml", "bug-report.yml", "feature-request.yml"):
+        assert f"template={template}" in html
+    for workflow in ("train.yml", "ingest-text.yml", "pretrain.yml", "chat-tuning.yml", "evaluate.yml", "experiments.yml", "drive-audit.yml"):
+        assert f"actions/workflows/{workflow}" in html
+    for section_id in ("home", "requests", "actions", "activity", "help"):
         assert f'id="{section_id}"' in html
-    for legacy_id in ("train-form", "model-registry-list", "stat-service", "text-submit-btn"):
-        assert f'id="{legacy_id}"' not in html
+    assert "actions/runs?per_page=12" in javascript
 
 
-def test_dashboard_does_not_persist_github_access_tokens():
+def test_dashboard_contains_no_authentication_or_token_storage():
+    html = Path("site/index.html").read_text(encoding="utf-8")
     javascript = Path("site/app.js").read_text(encoding="utf-8")
-    assert 'localStorage.setItem(CLIENT_KEY' in javascript
-    assert "access_token" not in javascript or "data.access_token" in javascript
-    assert "sessionStorage" not in javascript
-    assert "localStorage.setItem(\"github_token\"" not in javascript
+    forbidden = ("Client ID", "Personal Access Token", "התחברות GitHub", "id="login-button"", "id="client-id"")
+    for marker in forbidden:
+        assert marker not in html
+    for marker in ("localStorage", "sessionStorage", "access_token", "Authorization", "device/code", "login/device"):
+        assert marker not in javascript
 
 
-def test_dashboard_dispatches_the_repository_workflows_directly():
+def test_issue_requests_do_not_auto_dispatch_workflows():
     javascript = Path("site/app.js").read_text(encoding="utf-8")
-    for workflow in ("train.yml", "ingest-text.yml", "pretrain.yml", "chat-tuning.yml", "drive-audit.yml", "evaluate.yml", "experiments.yml"):
-        assert f'"{workflow}"' in javascript
-    assert "/actions/workflows/" in javascript
+    assert "workflow_dispatch" not in javascript
+    assert "repository_dispatch" not in javascript
     assert "window.open" not in javascript
