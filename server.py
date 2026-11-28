@@ -1,21 +1,32 @@
+import hmac
+import ipaddress
 import os
 import re
+from urllib.parse import urlsplit
+
+import requests
 from flask import Flask, jsonify, request, send_from_directory
 
 app = Flask(__name__, static_folder="site", static_url_path="")
+app.config["MAX_CONTENT_LENGTH"] = 70 * 1024
 OWNER = "avtsye"
 REPO = "IvritLM"
 GH_TOKEN = os.environ.get("GH_TOKEN", "")
 ADMIN_KEY = os.environ.get("ADMIN_KEY", "")
 API = "https://api.github.com"
 ALLOWED_WORKFLOWS = {"train.yml", "pretrain.yml", "ingest-text.yml", "chat-tuning.yml"}
-
 ALLOWED_ORIGINS = {"https://raw.githack.com"}
+TIMEOUT = (5, 25)
+
 
 @app.before_request
 def handle_api_preflight():
     if request.method == "OPTIONS" and request.path.startswith("/api/"):
+        origin = request.headers.get("Origin", "")
+        if origin not in ALLOWED_ORIGINS:
+            return jsonify({"error": "Origin is not allowed."}), 403
         return ("", 204)
+
 
 @app.after_request
 def add_cors_headers(response):
@@ -26,36 +37,125 @@ def add_cors_headers(response):
         response.headers["Access-Control-Allow-Headers"] = "Content-Type, X-Admin-Key"
         response.headers["Access-Control-Max-Age"] = "600"
         response.headers["Vary"] = "Origin"
+    response.headers["X-Content-Type-Options"] = "nosniff"
+    response.headers["Cache-Control"] = "no-store" if request.path.startswith("/api/") else "no-cache"
     return response
+
 
 def authorized():
     supplied = request.headers.get("X-Admin-Key", "")
-    return bool(ADMIN_KEY and supplied and __import__("hmac").compare_digest(supplied, ADMIN_KEY))
+    return bool(ADMIN_KEY and supplied and hmac.compare_digest(supplied, ADMIN_KEY))
+
 
 def github(path, method="GET", payload=None):
-    import requests
     if not GH_TOKEN:
         return None, (503, {"error": "שרת הניהול עדיין לא הוגדר: חסר GH_TOKEN ב־Render."})
-    response = requests.request(method, API + path, headers={
-        "Accept": "application/vnd.github+json",
-        "Authorization": "Bearer " + GH_TOKEN,
-        "X-GitHub-Api-Version": "2022-11-28"
-    }, json=payload, timeout=30)
+    try:
+        response = requests.request(
+            method, API + path,
+            headers={
+                "Accept": "application/vnd.github+json",
+                "Authorization": "Bearer " + GH_TOKEN,
+                "X-GitHub-Api-Version": "2022-11-28",
+            },
+            json=payload, timeout=TIMEOUT,
+        )
+    except requests.RequestException:
+        app.logger.exception("GitHub API request failed")
+        return None, (502, {"error": "לא ניתן להתחבר כעת ל־GitHub. יש לנסות שוב מאוחר יותר."})
     try:
         data = response.json() if response.content else {}
     except ValueError:
         data = {}
     if not response.ok:
-        return None, (response.status_code, {"error": data.get("message", "GitHub API error")})
+        status = response.status_code if response.status_code in (401, 403, 404, 422) else 502
+        message = data.get("message", "GitHub API error") if isinstance(data, dict) else "GitHub API error"
+        return None, (status, {"error": message})
     return data, None
+
+
+def valid_public_https_url(value):
+    if not isinstance(value, str) or len(value) > 2048:
+        return False
+    try:
+        parsed = urlsplit(value)
+        if parsed.scheme != "https" or not parsed.hostname or parsed.username or parsed.password:
+            return False
+        host = parsed.hostname.rstrip(".").lower()
+        if host == "localhost" or host.endswith(".localhost") or host.endswith(".local"):
+            return False
+        try:
+            address = ipaddress.ip_address(host)
+        except ValueError:
+            address = None
+        if address and (not address.is_global):
+            return False
+        return True
+    except ValueError:
+        return False
+
+
+def validate_dispatch(workflow, inputs):
+    if workflow not in ALLOWED_WORKFLOWS or not isinstance(inputs, dict):
+        return "בקשת Workflow לא תקינה."
+    schemas = {
+        "train.yml": {"source_url", "source_kind", "license_ack"},
+        "pretrain.yml": {"corpus_path", "data_approved", "steps", "batch_size"},
+        "ingest-text.yml": {"text_content", "license_ack"},
+        "chat-tuning.yml": {"chat_jsonl", "steps", "batch_size", "data_approved"},
+    }
+    if set(inputs) != schemas[workflow]:
+        return "שדות הבקשה אינם תואמים לתהליך שנבחר."
+    if workflow == "train.yml":
+        url, kind = inputs["source_url"], inputs["source_kind"]
+        if inputs["license_ack"] != "yes" or kind not in ("github", "web") or not valid_public_https_url(url):
+            return "כתובת המקור, סוג המקור או אישור הזכויות אינם תקינים."
+        parsed = urlsplit(url)
+        if kind == "github":
+            if parsed.hostname != "github.com" or not re.fullmatch(r"/[A-Za-z0-9_.-]+/[A-Za-z0-9_.-]+/?", parsed.path):
+                return "יש להזין מאגר GitHub ציבורי בפורמט owner/repository."
+        elif parsed.hostname == "github.com":
+            return "יש לבחור בסוג מאגר GitHub עבור כתובת זו."
+    elif workflow == "pretrain.yml":
+        if inputs["data_approved"] != "yes":
+            return "נדרש אישור בדיקת הקורפוס."
+        path = inputs["corpus_path"]
+        if not isinstance(path, str) or len(path) > 240:
+            return "נתיב הקורפוס אינו תקין."
+        if path and (not re.fullmatch(r"[A-Za-z0-9._/-]+\.txt", path) or path.startswith("/") or ".." in path.split("/")):
+            return "נתיב הקורפוס חייב להיות יחסי לקובץ TXT בתוך המאגר."
+    elif workflow == "ingest-text.yml":
+        value = inputs["text_content"]
+        if inputs["license_ack"] != "yes" or not isinstance(value, str) or not 100 <= len(value) <= 40000:
+            return "הטקסט אינו תקין או חסר אישור זכויות."
+    elif workflow == "chat-tuning.yml":
+        value = inputs["chat_jsonl"]
+        if inputs["data_approved"] != "yes" or not isinstance(value, str) or not 1 <= len(value) <= 60000:
+            return "נתוני אימון השיחה אינם תקינים או חסר אישור."
+    if workflow in ("pretrain.yml", "chat-tuning.yml"):
+        try:
+            steps, batch = int(inputs["steps"]), int(inputs["batch_size"])
+        except (TypeError, ValueError):
+            return "צעדי האימון וגודל האצווה חייבים להיות מספרים שלמים."
+        if not 1 <= steps <= 1000 or not 1 <= batch <= 16:
+            return "צעדי האימון חייבים להיות 1–1,000 וגודל האצווה 1–16."
+    return None
+
 
 @app.get("/")
 def index():
     return send_from_directory("site", "index.html")
 
+
 @app.get("/api/health")
 def health():
-    return jsonify({"ok": True, "configured": bool(GH_TOKEN and ADMIN_KEY)})
+    return jsonify({
+        "ok": True,
+        "configured": bool(GH_TOKEN and ADMIN_KEY),
+        "github_token_configured": bool(GH_TOKEN),
+        "admin_key_configured": bool(ADMIN_KEY),
+    })
+
 
 @app.get("/api/runs")
 def runs():
@@ -66,46 +166,43 @@ def runs():
         return jsonify(error[1]), error[0]
     return jsonify(data)
 
+
 @app.post("/api/dispatch")
 def dispatch():
     if not authorized():
         return jsonify({"error": "נדרשת הזדהות מול לוח הניהול."}), 401
-    body = request.get_json(silent=True) or {}
-    workflow = body.get("workflow", "")
-    inputs = body.get("inputs", {})
-    if workflow not in ALLOWED_WORKFLOWS or not isinstance(inputs, dict):
-        return jsonify({"error": "בקשת Workflow לא תקינה."}), 400
-    # Server-side validation of numerical controls.
-    for key, low, high in (("steps", 1, 1000), ("training_steps", 1, 1000), ("batch_size", 1, 16)):
-        if key in inputs:
-            try:
-                value = int(inputs[key])
-            except (TypeError, ValueError):
-                return jsonify({"error": f"קלט לא תקין: {key}"}), 400
-            if not low <= value <= high:
-                return jsonify({"error": f"קלט מחוץ לטווח: {key}"}), 400
-    if workflow == "train.yml":
-        if inputs.get("license_ack") != "yes":
-            return jsonify({"error": "נדרש אישור זכויות מקור."}), 400
-        url = inputs.get("source_url", "")
-        if not isinstance(url, str) or not url.startswith("https://") or len(url) > 2048:
-            return jsonify({"error": "כתובת מקור לא תקינה."}), 400
-    if workflow == "pretrain.yml" and inputs.get("data_approved") != "yes":
-        return jsonify({"error": "נדרש אישור בדיקת הקורפוס."}), 400
-    if workflow == "chat-tuning.yml":
-        if inputs.get("data_approved") != "yes" or not isinstance(inputs.get("chat_jsonl"), str) or len(inputs["chat_jsonl"]) > 60000:
-            return jsonify({"error": "נתוני אימון השיחה אינם תקינים או חסר אישור."}), 400
-    if workflow == "ingest-text.yml":
-        if inputs.get("license_ack") != "yes" or not isinstance(inputs.get("text_content"), str) or not 100 <= len(inputs["text_content"]) <= 40000:
-            return jsonify({"error": "הטקסט אינו תקין או חסר אישור."}), 400
-    _, error = github(f"/repos/{OWNER}/{REPO}/actions/workflows/{workflow}/dispatches", "POST", {"ref": "main", "inputs": inputs})
+    if not request.is_json:
+        return jsonify({"error": "יש לשלוח בקשת JSON."}), 415
+    body = request.get_json(silent=True)
+    if not isinstance(body, dict) or set(body) != {"workflow", "inputs"}:
+        return jsonify({"error": "מבנה הבקשה אינו תקין."}), 400
+    workflow, inputs = body["workflow"], body["inputs"]
+    problem = validate_dispatch(workflow, inputs)
+    if problem:
+        return jsonify({"error": problem}), 400
+    _, error = github(
+        f"/repos/{OWNER}/{REPO}/actions/workflows/{workflow}/dispatches",
+        "POST", {"ref": "main", "inputs": inputs},
+    )
     if error:
         return jsonify(error[1]), error[0]
     return jsonify({"ok": True}), 202
 
+
+@app.errorhandler(413)
+def request_too_large(_error):
+    return jsonify({"error": "הבקשה גדולה מהמותר (70 KiB)."}), 413
+
+
+@app.errorhandler(400)
+def bad_request(_error):
+    return jsonify({"error": "בקשת HTTP לא תקינה."}), 400
+
+
 @app.get("/<path:path>")
 def static_files(path):
     return send_from_directory("site", path)
+
 
 if __name__ == "__main__":
     app.run(host="0.0.0.0", port=int(os.environ.get("PORT", "10000")))
