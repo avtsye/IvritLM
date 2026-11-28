@@ -19,7 +19,7 @@
   }
   async function checkHealth() {
     const status = $("service-status");
-    status.textContent = "מחובר ישירות ל־GitHub Actions";
+    status.textContent = "מחובר ל־GitHub";
     status.className = "service-pill connected";
     $("stat-service").textContent = "GitHub";
   }
@@ -56,11 +56,11 @@
     runs.replaceChildren();
     $("stat-runs").textContent = String(items.length);
     $("stat-active").textContent = String(items.filter(item => ["queued","in_progress","requested","waiting"].includes(item.status)).length);
-    const validated = items.some(item => item.name && /smoke/i.test(item.name) && item.conclusion === "success");
+    const validated = items.some(item => item.name && /Incremental Pretraining and GGUF Export/i.test(item.name) && item.conclusion === "success");
     $("stat-model").textContent = validated ? "Smoke Test עבר" : "טרם עברה";
     $("model-validation-state").textContent = validated
-      ? "נמצאה ריצת Smoke Test מוצלחת בהיסטוריה האחרונה. יש לבדוק שהיא שייכת לגרסת הקוד והמודל העדכנית לפני שימוש." 
-      : "לא נמצאה ריצת Smoke Test מוצלחת בהיסטוריה האחרונה. אין עדיין הוכחה עדכנית לטעינת מודל ולהרצת יצירת טקסט.";
+      ? "נמצאה ריצת אימון וטעינת GGUF הסתיימה בהצלחה. יש לוודא שמדובר בגרסה העדכנית לפני שימוש." 
+      : "לא נמצאה ריצת אימון וטעינת GGUF מוצלחת בהיסטוריה האחרונה. אין עדיין הוכחה עדכנית לטעינת מודל ולהרצת יצירת טקסט.";
     $("activity-summary").textContent = items.length ? "הוצגו " + items.length + " ריצות אחרונות." : "לא נמצאו ריצות במאגר.";
     if (!items.length) {
       const p = document.createElement("p");
@@ -249,7 +249,7 @@
       sayPretrain("יש לאשר שבדקת את זכויות המקור ואת תוכן הקורפוס.", true); return;
     }
     const steps = Number($("training-steps").value);
-    const batchSize = Number($("batch-size").value);
+    const batchSize = Number($("batch-size").value);\n    const accumulation = Number($("gradient-accumulation").value);\n    const mixedPrecision = $("mixed-precision").value;
     if (corpusPath && (!/^[A-Za-z0-9._/-]+\.txt$/.test(corpusPath) || corpusPath.startsWith("/") || corpusPath.split("/").includes(".."))) {
       sayPretrain("אם מציינים נתיב, יש להזין נתיב יחסי לקובץ TXT ללא '..'. אפשר להשאיר ריק לשימוש בקורפוס האחרון ב-Drive.", true);
       return;
