@@ -148,6 +148,7 @@
           license_ack: "yes"
         };
       case "ingest-text.yml":
+        if (!value("ingest-text")) throw new Error("יש להדביק טקסט לפני שליחת הבקשה.");
         if (!checked("ingest-rights")) throw new Error("יש לאשר זכויות שימוש בטקסט.");
         return { text_content: value("ingest-text"), license_ack: "yes" };
       case "pretrain.yml":
@@ -167,6 +168,7 @@
           heads: value("pre-heads")
         };
       case "chat-tuning.yml":
+        if (!value("chat-jsonl")) throw new Error("יש להוסיף דוגמאות JSONL לפני שליחת הבקשה.");
         if (!checked("chat-approved")) throw new Error("יש לאשר זכויות שימוש בדוגמאות השיחה.");
         return {
           chat_jsonl: value("chat-jsonl"),
