@@ -32,9 +32,20 @@
   }
   async function checkHealth() {
     const status = $("service-status");
-    status.textContent = "מחובר ל־GitHub";
-    status.className = "service-pill connected";
-    $("stat-service").textContent = "GitHub";
+    try {
+      const response = await fetch("https://api.github.com/repos/" + OWNER + "/" + REPO, {
+        cache: "no-store",
+        headers: { "Accept": "application/vnd.github+json" }
+      });
+      if (!response.ok) throw new Error("GitHub API " + response.status);
+      status.textContent = "מחובר ל־GitHub";
+      status.className = "service-pill connected";
+      $("stat-service").textContent = "זמין";
+    } catch (error) {
+      status.textContent = "אין חיבור ל־GitHub";
+      status.className = "service-pill";
+      $("stat-service").textContent = "לא זמין";
+    }
   }
   function validateSource(raw, kind) {
     let u;
@@ -62,8 +73,11 @@
   }
   async function dispatchWorkflow(workflow, inputs) {
     const url = "https://github.com/" + OWNER + "/" + REPO + "/actions/workflows/" + workflow;
-    window.open(url, "_blank", "noopener,noreferrer");
-    return { manual: true, workflow, inputs };
+    const opened = window.open(url, "_blank", "noopener,noreferrer");
+    if (!opened) throw new Error("הדפדפן חסם את פתיחת GitHub. אפשר לאפשר חלונות קופצים ולנסות שוב.");
+    // A static raw.githack page cannot authenticate to GitHub or dispatch inputs.
+    // The user must enter the selected settings in the GitHub Actions form.
+    return { manual: true, workflow, inputNames: Object.keys(inputs || {}) };
   }
   function render(items) {
     runs.replaceChildren();
