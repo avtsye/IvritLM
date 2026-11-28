@@ -45,7 +45,8 @@ jobs:
                   p.text_content.trim().length > 0 && p.text_content.length <= 1800 && p.license_ack === "yes"
               },
               "pretrain.yml": {
-                required: ["data_approved", "steps", "batch_size", "gradient_accumulation_steps", "mixed_precision", "module_id", "module_name", "context_length", "d_model", "layers", "heads"],\n                allowed: ["corpus_path", "data_approved", "steps", "batch_size", "gradient_accumulation_steps", "mixed_precision", "module_id", "module_name", "context_length", "d_model", "layers", "heads"],
+                required: ["data_approved", "steps", "batch_size", "gradient_accumulation_steps", "mixed_precision", "module_id", "module_name", "context_length", "d_model", "layers", "heads"],
+                allowed: ["corpus_path", "data_approved", "steps", "batch_size", "gradient_accumulation_steps", "mixed_precision", "module_id", "module_name", "context_length", "d_model", "layers", "heads"],
                 validate: p => p.data_approved === "yes" &&
                   /^\d+$/.test(p.steps) && Number(p.steps) >= 1 && Number(p.steps) <= 1000 &&
                   /^\d+$/.test(p.batch_size) && Number(p.batch_size) >= 1 && Number(p.batch_size) <= 16 &&
