@@ -18,6 +18,24 @@
     pretrainMessage.textContent = text;
     pretrainMessage.classList.toggle("error", error);
   }
+  async function checkHealth() {
+    const status = $("service-status");
+    try {
+      const response = await fetch(API + "/health", {cache:"no-store"});
+      if (!response.ok) throw new Error("HTTP " + response.status);
+      const data = await response.json();
+      if (!data.configured) {
+        status.textContent = "שרת זמין · נדרשת הגדרה ב־Render";
+        status.className = "pill warning";
+      } else {
+        status.textContent = "שרת הניהול מחובר";
+        status.className = "pill connected";
+      }
+    } catch {
+      status.textContent = "שרת הניהול אינו זמין כרגע";
+      status.className = "pill offline";
+    }
+  }
   function headers() {
     return {"Content-Type":"application/json","X-Admin-Key":adminKey};
   }
@@ -107,6 +125,12 @@
     sayPretrain("החיבור נותק.");
   });
   $("refresh-runs").addEventListener("click", loadRuns);
+  $("admin-key").addEventListener("change", loadRuns);
+  checkHealth();
+  setInterval(() => {
+    if (document.visibilityState === "visible") checkHealth();
+    if (document.visibilityState === "visible" && $("admin-key").value) loadRuns();
+  }, 20000);
 
   const textForm = $("text-form");
   const textArea = $("training-text");
