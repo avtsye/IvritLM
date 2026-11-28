@@ -41,7 +41,7 @@
     <section id="overview" class="page-section">
       <div class="page-heading">
         <div><div class="eyebrow">IVRITLM / CONTROL CENTER</div><h1>מרכז ניהול המודל</h1><p>כל שלבי העבודה במקום אחד — ממקור הנתונים ועד מודל שניתן להריץ.</p></div>
-        <a class="button button-outline" href="https://github.com/avtsye/IvritLM/actions" target="_blank" rel="noreferrer">ניהול ריצות ב־GitHub ↗</a>
+        <a class="button button-outline" href="#activity">מעקב וניהול תהליכים ↓</a>
       </div>
       <div class="stat-grid">
         <article class="stat-card"><span>חיבור למאגר</span><strong id="stat-service">בודק…</strong><small>GitHub Actions API</small></article>
@@ -100,7 +100,7 @@
       <div class="section-heading"><div><div class="eyebrow">02 / CORPUS REVIEW</div><h2>בדיקת מאגרי אימון</h2><p>כל קליטה יוצרת מועמד חדש. יש לעיין בתוצרי הריצה ולבדוק את התוכן לפני אישור האימון.</p></div></div>
       <article class="card review-card">
         <div class="review-icon">✓</div><div><h3>אישור לפני אימון</h3><p>פתח את תוצרי הריצה האחרונה באזור הפעילות, בדוק את הקובץ corpus.txt ואת manifest המקורות, ורק אז סמן את האישור במסך האימון. האישור אינו מחליף בדיקת זכויות עצמאית.</p></div>
-        <a href="https://github.com/avtsye/IvritLM/actions" target="_blank" rel="noreferrer">פתיחת תוצרי הריצות ↗</a>
+        <a href="#activity">מעבר לריצות ולתוצרים ↓</a>
       </article>
       <article class="card info-card"><h3>סריקת Drive ובדיקת המאגר</h3><p>סריקה עצמאית של כל תיקיית Drive בלי להתחיל אימון.</p><button type="button" id="drive-audit-btn" class="button button-primary">סריקת Drive והפקת דוח</button><p id="drive-audit-message" class="form-message" role="status"></p></article><article class="card info-card"><h3>מה נבדק אוטומטית?</h3><ul><li>סינון טקסט עם שיעור מינימלי של אותיות עבריות.</li><li>הסרת תכני HTML שאינם טקסט עיקרי.</li><li>מניעת כפילויות בתוך אצוות האיסוף ובין אצוות.</li><li>תיעוד כתובת המקור וחתימת הקורפוס.</li></ul><p class="warning-text">אין עדיין עורך קורפוס בדפדפן או תצוגה מקדימה ישירה של קובצי Drive. בדיקת התוכן נעשית דרך תוצרי GitHub Actions.</p></article>
     </section>
@@ -149,9 +149,10 @@
       <div class="section-heading"><div><div class="eyebrow">04 / MODEL REGISTRY</div><h2>מודלים וגרסאות</h2><p>מעקב אחר תוצרי המודל ואימות שהקובץ אכן נטען במנוע ההרצה.</p></div></div>
       <div class="content-grid">
         <article class="card model-card"><div class="model-symbol">GGUF</div><h3>ייצוא מודל</h3><p>תהליכי האימון מייצאים checkpoint, קובץ GGUF, מדדים ומניפסט. ה־GGUF מועלה ל־Google Drive רק לאחר בדיקת טעינה ויצירת פלט ב־llama.cpp.</p><a href="https://drive.google.com/drive/u/0/" target="_blank" rel="noreferrer">פתיחת Google Drive ↗</a></article>
-        <article class="card model-card"><div class="model-symbol">CPU</div><h3>בדיקת הרצה</h3><p>בדיקת Smoke Test טוענת מודל שנוצר ומבקשת יצירת טקסט קצר. הצלחת הייצוא בלבד אינה נחשבת לאימות.</p><a href="https://github.com/avtsye/IvritLM/actions/workflows/smoke-train.yml" target="_blank" rel="noreferrer">ריצת בדיקת GGUF ↗</a></article>
+        <article class="card model-card"><div class="model-symbol">CPU</div><h3>בדיקת הרצה</h3><p>בדיקת Smoke Test טוענת מודל שנוצר ומבקשת יצירת טקסט קצר. הצלחת הייצוא בלבד אינה נחשבת לאימות.</p><a href="#activity">צפייה בתוצאות בדיקות ההרצה ↓</a></article>
       </div>
-      <article class="card"><div class="card-heading"><div><h3>סטטוס אמינות</h3><p>מידע מבוסס ריצות ותוצרי מודל.</p></div><button type="button" id="evaluate-btn" class="button button-outline">הערכת המודל האחרון</button></div><p id="evaluate-message" class="form-message" role="status"></p><p id="model-validation-state" class="validation-state">לא התקבלה עדיין הוכחה עדכנית לטעינת מודל ולהרצת יצירת טקסט.</p><p class="field-note">רשימת מודלים מתוך Google Drive ותצוגת מדדים בתוך הדפדפן עדיין אינן מחוברות. קישורי התוצרים זמינים דרך ריצות GitHub Actions.</p></article>
+      <article class="card"><div class="card-heading"><div><h3>סטטוס אמינות</h3><p>מידע מבוסס ריצות ותוצרי מודל.</p></div><button type="button" id="evaluate-btn" class="button button-outline">הערכת המודל האחרון</button></div><p id="evaluate-message" class="form-message" role="status"></p><p id="model-validation-state" class="validation-state">לא התקבלה עדיין הוכחה עדכנית לטעינת מודל ולהרצת יצירת טקסט.</p><p class="field-note">רשימת גרסאות האימון האחרונות ותוצריהן תופיע כאן. אפשר לפתוח פרטי ריצה ולהוריד את קובצי המודל והמדדים ישירות מתוך לוח הניהול.</p></article>
+      <div id="model-registry-list" class="model-registry-list"><p class="empty">טוען גרסאות אימון…</p></div>
     </section>
 
     <section id="evaluation" class="page-section">
