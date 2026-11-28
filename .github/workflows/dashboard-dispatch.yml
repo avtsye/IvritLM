@@ -36,7 +36,7 @@ jobs:
             const workflows = {
               "train.yml": {
                 required: ["source_url", "source_kind", "license_ack"],
-                validate: p => /^https:\/\//i.test(p.source_url) &&
+                validate: p => typeof p.source_url === "string" && p.source_url.length <= 1500 && /^https:\/\//i.test(p.source_url) &&
                   ["github", "web"].includes(p.source_kind) && p.license_ack === "yes"
               },
               "ingest-text.yml": {
@@ -87,8 +87,8 @@ jobs:
             const config = workflows[request.workflow];
             const inputs = request.inputs || {};
             const allowed = new Set(config.allowed || config.required);
-            if (Object.keys(inputs).some(key => !allowed.has(key)) ||
-                config.required.some(key => !(key in inputs) || typeof inputs[key] !== "string" || inputs[key].length > 60000)) {
+            if (Object.keys(inputs).some(key => !allowed.has(key) || typeof inputs[key] !== "string" || inputs[key].length > 60000) ||
+                config.required.some(key => !(key in inputs))) {
               throw new Error("Workflow inputs do not match the approved input schema.");
             }
             if (!config.validate(inputs)) {
