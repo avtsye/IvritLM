@@ -101,6 +101,21 @@ def fetch_text(session, item):
         )
         response.raise_for_status()
         raw = response.content
+    suffix = Path(name).suffix.lower()
+    if suffix == ".pdf":
+        from io import BytesIO
+        from pypdf import PdfReader
+        reader = PdfReader(BytesIO(raw))
+        text = "\n".join(page.extract_text() or "" for page in reader.pages)
+        text = re.sub(r"\n{3,}", "\n\n", text).strip()
+        return text if len(text) >= 40 else None
+    if suffix == ".docx":
+        from io import BytesIO
+        from docx import Document
+        document = Document(BytesIO(raw))
+        text = "\n".join(paragraph.text for paragraph in document.paragraphs)
+        text = re.sub(r"\n{3,}", "\n\n", text).strip()
+        return text if len(text) >= 40 else None
     if len(raw) > MAX_FILE_BYTES:
         return None
     for encoding in ("utf-8-sig", "utf-16", "windows-1255", "cp1252"):
