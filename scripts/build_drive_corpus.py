@@ -12,7 +12,7 @@ from scripts import drive_storage
 
 FOLDER_MIME = "application/vnd.google-apps.folder"
 GOOGLE_DOC_MIME = "application/vnd.google-apps.document"
-SKIP_FOLDER_NAMES = {"IvritLM Models", "IvritLM Corpora"}
+SKIP_FOLDER_NAMES = {"IvritLM Models"}
 SKIP_FILE_NAMES = {"latest.json"}
 TEXT_EXTENSIONS = {
     ".txt", ".md", ".markdown", ".rst", ".html", ".htm", ".csv",
@@ -152,6 +152,16 @@ def main():
     errors = []
 
     sources = list(walk(session, root_id))
+    cumulative = [(item, path) for item, path in sources
+                  if item.get("name", "").startswith("hebrew-corpus-")
+                  and path.startswith("IvritLM Corpora/")]
+    if len(cumulative) > 1:
+        newest = max(cumulative, key=lambda pair: pair[0].get("modifiedTime", ""))
+        sources = [(item, path) for item, path in sources
+                   if not (item.get("name", "").startswith("hebrew-corpus-")
+                           and path.startswith("IvritLM Corpora/"))]
+        sources.append(newest)
+
     for item, relative_path in sources:
         scanned += 1
         try:
