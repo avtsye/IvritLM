@@ -34,6 +34,16 @@ WRITER_PATCH = (
     "            return\n"
     "        self.add_key_value(key, val, GGUFValueType.ARRAY)\n"
 )
+PACK_EMPTY_ARRAY_BLOCK = (
+    "            if len(val) == 0:\n"
+    '                raise ValueError("Invalid GGUF metadata array. Empty array")\n'
+    "            if sub_type is not None:\n"
+)
+PACK_EMPTY_ARRAY_PATCH = (
+    "            if len(val) == 0 and sub_type is None:\n"
+    '                raise ValueError("Invalid GGUF metadata array. Empty array")\n'
+    "            if sub_type is not None:\n"
+)
 
 
 def replace_once(source, old, new, description):
@@ -64,13 +74,17 @@ def patch(converter_root):
     writer_source, writer_changed = replace_once(
         writer_source, WRITER_BLOCK, WRITER_PATCH, "empty tokenizer merge-array support"
     )
+    writer_source, empty_array_changed = replace_once(
+        writer_source, PACK_EMPTY_ARRAY_BLOCK, PACK_EMPTY_ARRAY_PATCH,
+        "typed empty GGUF metadata arrays"
+    )
 
     if base_pre_changed or base_merge_changed:
         base.write_text(base_source, encoding="utf-8")
-    if writer_changed:
+    if writer_changed or empty_array_changed:
         writer.write_text(writer_source, encoding="utf-8")
 
-    changed = base_pre_changed or base_merge_changed or writer_changed
+    changed = base_pre_changed or base_merge_changed or writer_changed or empty_array_changed
     print(
         "Patched llama.cpp for IvritLM byte tokenizer."
         if changed else "llama.cpp IvritLM tokenizer patch already present."
