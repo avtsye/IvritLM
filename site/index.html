@@ -112,6 +112,8 @@
         <article class="card">
           <div class="card-heading"><div><h3>אימון שפה מתמשך</h3><p>ממשיך מה־checkpoint האחרון ב־Drive, אם קיים.</p></div><span class="number">A</span></div>
           <form id="pretrain-form">
+            <div class="two-fields"><div><label for="module-id">מזהה מודול</label><input id="module-id" type="text" value="default" pattern="default|[a-z0-9][a-z0-9-]{1,39}" maxlength="40" required></div><div><label for="module-name">שם המודול</label><input id="module-name" type="text" value="IvritLM" maxlength="80" required></div></div>
+            <div class="field-note">בחר default להמשך המודל הקיים, או מזהה חדש באנגלית קטנה כדי ליצור מודל עצמאי עם checkpoint ותיקיית Drive נפרדים.</div>
             <label for="corpus-path">נתיב לקובץ TXT במאגר (לא חובה)</label><input id="corpus-path" type="text" placeholder="ריק = הקורפוס האחרון ב־Drive">
             <div class="field-note">אם השארת ריק, ישוחזר הקורפוס האחרון שנשמר ב־Google Drive.</div>
             <div class="two-fields"><div><label for="training-steps">צעדי אימון</label><input id="training-steps" type="number" min="1" max="1000" value="100" required></div><div><label for="batch-size">Batch size</label><input id="batch-size" type="number" min="1" max="16" value="4" required></div></div>
@@ -122,6 +124,8 @@
         <article class="card">
           <div class="card-heading"><div><h3>התאמת יכולת שיחה</h3><p>אימון מודל קיים על דוגמאות user/assistant.</p></div><span class="number">B</span></div>
           <form id="chat-form">
+            <div class="two-fields"><div><label for="chat-module-id">מזהה מודול קיים</label><input id="chat-module-id" type="text" value="default" pattern="default|[a-z0-9][a-z0-9-]{1,39}" maxlength="40" required></div><div><label for="chat-module-name">שם המודול</label><input id="chat-module-name" type="text" value="IvritLM" maxlength="80" required></div></div>
+            <div class="field-note">התאמת שיחה ממשיכה רק מודול שכבר עבר אימון בסיסי עם אותו מזהה.</div>
             <label for="chat-jsonl">דוגמאות שיחה בפורמט JSONL</label><textarea id="chat-jsonl" rows="8" maxlength="60000" dir="ltr" spellcheck="false" placeholder='{"messages":[{"role":"user","content":"שלום"},{"role":"assistant","content":"שלום! כיצד אוכל לעזור?"}]}'></textarea>
             <div class="field-note">שורה אחת לכל שיחה. תפקידים מותרים: system, user, assistant. כל שיחה מסתיימת בתשובת assistant. עד 60,000 תווים.</div>
             <div class="two-fields"><div><label for="chat-steps">צעדי אימון</label><input id="chat-steps" type="number" min="1" max="1000" value="100" required></div><div><label for="chat-batch">Batch size</label><input id="chat-batch" type="number" min="1" max="16" value="4" required></div></div>
