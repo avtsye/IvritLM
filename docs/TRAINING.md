@@ -60,7 +60,21 @@ The helper uses the narrow drive.file scope. It does not request broad read/writ
 
 Do not paste credentials into ChatGPT, issues, commits, or workflow inputs. Never commit the OAuth JSON or refresh token. If a credential is exposed, revoke it in Google Cloud and repeat authorization.
 
-### D. What the Drive layout looks like
+### D. Configure the Render admin API
+
+The dashboard is served as a static page from raw.githack, while administrative actions go through the Render web service. The GitHub token is stored only in Render and is never sent to the browser.
+
+1. Create a fine-grained token at https://github.com/settings/personal-access-tokens/new.
+2. Limit it to the IvritLM repository. Grant **Actions: Read and write** and **Metadata: Read-only**.
+3. In the [IvritLM Render service](https://dashboard.render.com/web/srv-dc5h9gh5efls73fhjsl0), open **Environment**.
+4. Set `GH_TOKEN` to the GitHub token.
+5. Set `ADMIN_KEY` to a strong, unique admin password of your choice.
+6. Save changes and wait for the service to redeploy.
+7. Open the dashboard at https://raw.githack.com/avtsye/IvritLM/main/site/index.html and enter only the `ADMIN_KEY` value.
+
+Never paste `GH_TOKEN` into the dashboard, a chat, an issue, or a repository file. If it is exposed, revoke it in GitHub and create a replacement.
+
+### E. What the Drive layout looks like
 
 The root folder is **IvritLM Models**. Each package release gets its own subfolder named exactly after ivritlm.__version__. The current package version is 0.1.0:
 
@@ -78,11 +92,11 @@ The root folder is **IvritLM Models**. Each package release gets its own subfold
 
 The latest.json file stays in the root folder and points to the newest checkpoint and GGUF file IDs. It keeps checkpoint_module_version/checkpoint_version_folder_id separate from model_module_version/model_version_folder_id, so a failed GGUF export cannot accidentally label an older model file as belonging to the new package version. Files inside a version folder are step-numbered and are not overwritten by later runs. When the package version changes, the next training run creates/uses the new version folder. The model checkpoint itself is resumed from the root latest.json pointer, subject to strict architecture/tokenizer compatibility checks.
 
-### E. Verify the connection
+### F. Verify the Drive connection
 
 After adding all four secrets, open GitHub → Actions → **IvritLM - Incremental Pretraining and GGUF Export** → Run workflow. Select an approved repository-relative UTF-8 .txt corpus and a small step count for the first test. The workflow's validation step checks that all four secrets exist before it attempts to contact Drive.
 
-A successful run should show the checkpoint and GGUF upload steps as completed. You can also open Google Drive → IvritLM Models and confirm the version subfolder and files. The static dashboard cannot inspect or display the secret values or directly verify Drive connectivity; the workflow run is the authoritative check.
+A successful run should show the checkpoint and GGUF upload steps as completed. You can also open Google Drive → IvritLM Models and confirm the version subfolder and files. The dashboard displays whether its Render API is reachable and whether its required server secrets are configured. It does not expose secret values or directly verify Drive connectivity; a successful workflow run is the authoritative Drive check.
 
 ## What is stored in Drive
 
