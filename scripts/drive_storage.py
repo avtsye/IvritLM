@@ -274,7 +274,8 @@ def upload_corpus():
 
 def download_corpus():
     session = drive_session()
-    latest = load_latest(session)
+    # Corpora are shared between modules; model checkpoints are module-scoped.
+    latest = load_latest(session, filename="latest.json")
     file_id = latest.get("corpus_file_id")
     if not file_id:
         raise RuntimeError("No corpus exists in Drive yet. Run source intake first.")
