@@ -313,8 +313,18 @@
     try {
       const moduleId = $("module-id").value.trim();
       const moduleName = $("module-name").value.trim();
+      const contextLength = Number($("module-context").value);
+      const modelWidth = Number($("module-width").value);
+      const layers = Number($("module-layers").value);
+      const heads = Number($("module-heads").value);
       if (!(moduleId === "default" || /^[a-z0-9][a-z0-9-]{1,39}$/.test(moduleId)) || !moduleName || moduleName.length > 80) {
         throw new Error("יש להזין מזהה מודול תקין ושם מודול באורך עד 80 תווים.");
+      }
+      if (!Number.isInteger(contextLength) || contextLength < 32 || contextLength > 512 ||
+          !Number.isInteger(modelWidth) || modelWidth < 32 || modelWidth > 256 ||
+          !Number.isInteger(layers) || layers < 1 || layers > 8 ||
+          !Number.isInteger(heads) || heads < 1 || heads > 16 || modelWidth % heads !== 0) {
+        throw new Error("הגדרות המודל אינן תקינות. ודא שהרוחב מתחלק במספר הראשים.");
       }
       await dispatchWorkflow(PRETRAIN_WORKFLOW, {
         corpus_path:corpusPath,
@@ -322,7 +332,11 @@
         steps:String(steps),
         batch_size:String(batchSize),
         module_id:moduleId,
-        module_name:moduleName
+        module_name:moduleName,
+        context_length:String(contextLength),
+        d_model:String(modelWidth),
+        layers:String(layers),
+        heads:String(heads)
       });
       sayPretrain("בקשת האימון התקבלה עבור המודול " + moduleName + " (" + moduleId + "). מזהה חדש ייצור checkpoint נפרד; מזהה default ימשיך את IvritLM הקיים.");
       $("corpus-approved").checked = false;
