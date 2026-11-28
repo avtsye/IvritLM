@@ -45,7 +45,9 @@ def test_dispatch_rejects_invalid_corpus_path(monkeypatch):
     response = c.post("/api/dispatch", headers={"X-Admin-Key": "test-admin-key"},
                       json={"workflow": "pretrain.yml", "inputs": {
                           "corpus_path": "../private.txt", "data_approved": "yes",
-                          "steps": "10", "batch_size": "2"}})
+                          "steps": "10", "batch_size": "2", "module_id": "default",
+                          "module_name": "IvritLM", "context_length": "128",
+                          "d_model": "128", "layers": "4", "heads": "4"}})
     assert response.status_code == 400
 
 
