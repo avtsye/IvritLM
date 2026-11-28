@@ -162,7 +162,7 @@ jobs:
                   raise SystemExit("corpus_path must point to an existing .txt file inside the repository")
               print(f"Validated repository corpus path: {path.relative_to(root)}")
           else:
-              print("No repository corpus supplied; latest corpus will be restored from Google Drive.")
+              print("No extra repository corpus supplied; the complete Drive folder will be scanned below.")
           PY
 
       - name: Restore the latest checkpoint from Google Drive
