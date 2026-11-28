@@ -76,7 +76,7 @@
     $("stat-runs").textContent = String(items.length);
     $("stat-active").textContent = String(items.filter(item => ["queued","in_progress","requested","waiting"].includes(item.status)).length);
     const validated = items.some(item => item.name && /smoke/i.test(item.name) && item.conclusion === "success");
-    $("stat-model").textContent = validated ? "Smoke Test עבר" : "טרם אומת";
+    $("stat-model").textContent = validated ? "Smoke Test עבר" : "טרם עברה";
     $("model-validation-state").textContent = validated
       ? "נמצאה ריצת Smoke Test מוצלחת בהיסטוריה האחרונה. יש לבדוק שהיא שייכת לגרסת הקוד והמודל העדכנית לפני שימוש." 
       : "לא נמצאה ריצת Smoke Test מוצלחת בהיסטוריה האחרונה. אין עדיין הוכחה עדכנית לטעינת מודל ולהרצת יצירת טקסט.";
