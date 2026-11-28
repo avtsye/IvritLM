@@ -20,10 +20,8 @@ def test_dashboard_dom_ids_are_unique_and_match_javascript():
     javascript = Path("site/app.js").read_text(encoding="utf-8")
     parser = IdCollector()
     parser.feed(html)
-
     duplicates = [item for item, count in Counter(parser.ids).items() if count > 1]
     assert not duplicates, f"Duplicate dashboard IDs: {duplicates}"
-
     referenced = set(re.findall(r'\$\("([^"]+)"\)', javascript))
     missing = sorted(referenced - set(parser.ids))
     assert not missing, f"JavaScript references missing dashboard IDs: {missing}"
@@ -44,8 +42,7 @@ def test_dashboard_has_issue_templates_and_actions_entry_points():
 def test_dashboard_contains_no_authentication_or_token_storage():
     html = Path("site/index.html").read_text(encoding="utf-8")
     javascript = Path("site/app.js").read_text(encoding="utf-8")
-    forbidden = ("Client ID", "Personal Access Token", "התחברות GitHub", "id="login-button"", "id="client-id"")
-    for marker in forbidden:
+    for marker in ("Client ID", "Personal Access Token", "התחברות GitHub", 'id="login-button"', 'id="client-id"'):
         assert marker not in html
     for marker in ("localStorage", "sessionStorage", "access_token", "Authorization", "device/code", "login/device"):
         assert marker not in javascript
