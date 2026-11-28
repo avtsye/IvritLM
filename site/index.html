@@ -30,12 +30,9 @@
     <a class="side-link" href="#models"><span>◈</span> מודלים וגרסאות</a>
     <a class="side-link" href="#activity"><span>◷</span> פעילות וריצות</a>
     <div class="sidebar-bottom">
-      <div class="side-caption">חיבור מאובטח</div>
-      <label for="admin-key">סיסמת ניהול</label>
-      <input id="admin-key" type="password" placeholder="ADMIN_KEY" autocomplete="current-password" spellcheck="false">
-      <button type="button" id="refresh-runs" class="button button-quiet button-full">בדיקת חיבור ורענון</button>
-      <button type="button" id="clear-key" class="text-button">ניתוק וניקוי סיסמה</button>
-      <p>אסימון GitHub נשמר ב־Render בלבד. אין להדביק אותו כאן.</p>
+      <div class="side-caption">סביבת עבודה פתוחה</div>
+      <button type="button" id="refresh-runs" class="button button-quiet button-full">רענון נתונים וריצות ↻</button>
+      <p>אין צורך בחשבון, סיסמה או קוד כדי להשתמש בלוח.</p>
     </div>
   </aside>
   <main class="main">
@@ -62,9 +59,9 @@
       <article class="card setup-card">
         <div class="card-heading"><div><div class="eyebrow">SETUP</div><h2>הגדרה חד־פעמית</h2></div><span class="tag">נדרש לפני ההפעלה</span></div>
         <div class="setup-grid">
-          <div><b>1. שרת ניהול ב־Render</b><p>הגדר משתני סביבה GH_TOKEN ו־ADMIN_KEY. ל־GH_TOKEN נדרשת הרשאת Actions: Read and write למאגר IvritLM.</p></div>
+          <div><b>1. שרת ניהול ב־Render</b><p>השרת משתמש בהרשאת GitHub פנימית שנשמרת ב־Render בלבד. אין צורך להזין פרטי התחברות בלוח הניהול.</p></div>
           <div><b>2. Google Drive</b><p>הוסף ב־GitHub Secrets את DRIVE_CLIENT_ID, DRIVE_CLIENT_SECRET, DRIVE_REFRESH_TOKEN ו־DRIVE_FOLDER_ID.</p></div>
-          <div><b>3. אימות</b><p>הזן כאן את ADMIN_KEY ולחץ על בדיקת חיבור. לאחר מכן אפשר להפעיל תהליכים.</p></div>
+          <div><b>3. אימות</b><p>לוח הניהול פתוח לשימוש מיידי. ניתן להתחיל באיסוף נתונים או ביצירת מודול.</p></div>
         </div>
         <a href="https://github.com/avtsye/IvritLM/blob/main/docs/TRAINING.he.md" target="_blank" rel="noreferrer">למדריך המלא בעברית ↗</a>
       </article>
