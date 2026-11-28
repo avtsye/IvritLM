@@ -2,7 +2,7 @@
   "use strict";
   const OWNER = "avtsye", REPO = "IvritLM";
   const SOURCE_WORKFLOW = "train.yml", PRETRAIN_WORKFLOW = "pretrain.yml";
-  const API = "/api";
+  const API = "https://ivritlm-admin-t6om.onrender.com/api";
   const $ = (id) => document.getElementById(id);
   let adminKey = "";
   $("corpus-approved").checked = false;
