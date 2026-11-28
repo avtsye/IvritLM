@@ -4,7 +4,6 @@ import server
 
 
 def client(monkeypatch):
-    monkeypatch.setattr(server, "ADMIN_KEY", "test-admin-key")
     monkeypatch.setattr(server, "GH_TOKEN", "test-github-token")
     return server.app.test_client()
 
@@ -19,15 +18,15 @@ def test_health_does_not_expose_secrets(monkeypatch):
     assert "test-github-token" not in response.get_data(as_text=True)
 
 
-def test_runs_requires_admin_key(monkeypatch):
+def test_runs_are_public(monkeypatch):
     c = client(monkeypatch)
-    assert c.get("/api/runs").status_code == 401
+    monkeypatch.setattr(server, "github", lambda *args: ({"workflow_runs": []}, None))
+    assert c.get("/api/runs").status_code == 200
 
 
 def test_dispatch_rejects_unknown_workflow(monkeypatch):
     c = client(monkeypatch)
-    response = c.post("/api/dispatch", headers={"X-Admin-Key": "test-admin-key"},
-                      json={"workflow": "../secrets", "inputs": {}})
+    response = c.post("/api/dispatch", json={"workflow": "../secrets", "inputs": {}})
     assert response.status_code == 400
 
 
@@ -61,15 +60,14 @@ def test_dispatch_accepts_valid_pretrain_and_calls_github(monkeypatch):
                           "batch_size": "2", "module_id": "default", "module_name": "IvritLM",
                           "context_length": "128", "d_model": "128", "layers": "4", "heads": "4"}})
     assert response.status_code == 202
-    assert calls and calls[0][0].endswith("/pretrain.yml/dispatches")
-    assert calls[0][2]["inputs"]["module_id"] == "default"
+    dispatch_call = next(call for call in calls if call[0].endswith("/pretrain.yml/dispatches"))
+    assert dispatch_call[2]["inputs"]["module_id"] == "default"
 
 
 def test_dispatch_rejects_private_or_non_https_sources(monkeypatch):
     c = client(monkeypatch)
     for url in ("http://example.com", "https://127.0.0.1/admin", "https://localhost/"):
-        response = c.post("/api/dispatch", headers={"X-Admin-Key": "test-admin-key"},
-                          json={"workflow": "train.yml", "inputs": {
+        response = c.post("/api/dispatch", json={"workflow": "train.yml", "inputs": {
                               "source_url": url, "source_kind": "web", "license_ack": "yes"}})
         assert response.status_code == 400
 
@@ -104,7 +102,8 @@ def test_dispatch_accepts_new_module_id(monkeypatch):
                           "module_name": "Hebrew Assistant", "context_length": "256",
                           "d_model": "192", "layers": "6", "heads": "6"}})
     assert response.status_code == 202
-    assert calls[0][2]["inputs"]["module_id"] == "hebrew-assistant"
+    dispatch_call = next(call for call in calls if call[0].endswith("/pretrain.yml/dispatches"))
+    assert dispatch_call[2]["inputs"]["module_id"] == "hebrew-assistant"
 
 
 
