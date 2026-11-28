@@ -21,10 +21,21 @@ on:
         default: "100"
         type: string
       batch_size:
-        description: Batch size
+        description: Micro-batch size
         required: true
         default: "4"
         type: string
+      gradient_accumulation_steps:
+        description: Number of micro-batches accumulated per optimizer step
+        required: true
+        default: "1"
+        type: string
+      mixed_precision:
+        description: Automatic precision selection or an explicit supported mode
+        required: true
+        default: "auto"
+        type: choice
+        options: ["auto", "no", "bf16", "fp16"]
       module_id:
         description: Independent model module ID (default keeps the original IvritLM model)
         required: true
@@ -107,6 +118,8 @@ jobs:
           CORPUS_PATH: ${{ inputs.corpus_path }}
           STEPS: ${{ inputs.steps }}
           BATCH_SIZE: ${{ inputs.batch_size }}
+          GRAD_ACCUM: ${{ inputs.gradient_accumulation_steps }}
+          MIXED_PRECISION: ${{ inputs.mixed_precision }}
           DATA_APPROVED: ${{ inputs.data_approved }}
           CONTEXT_LENGTH: ${{ inputs.context_length }}
           D_MODEL: ${{ inputs.d_model }}
@@ -124,6 +137,11 @@ jobs:
               raise SystemExit("Configure these repository secrets before training: " + ", ".join(missing))
           steps = int(os.environ["STEPS"])
           batch = int(os.environ["BATCH_SIZE"])
+          grad_accum = int(os.environ["GRAD_ACCUM"])
+          if not 1 <= grad_accum <= 128:
+              raise SystemExit("gradient_accumulation_steps must be between 1 and 128")
+          if os.environ["MIXED_PRECISION"] not in {"auto", "no", "bf16", "fp16"}:
+              raise SystemExit("Unsupported mixed_precision mode")
           corpus_value = os.environ.get("CORPUS_PATH", "").strip()
           if not 1 <= steps <= 1000:
               raise SystemExit("steps must be between 1 and 1000 on the hosted CPU runner")
@@ -172,6 +190,8 @@ jobs:
           CORPUS_PATH: ${{ inputs.corpus_path }}
           STEPS: ${{ inputs.steps }}
           BATCH_SIZE: ${{ inputs.batch_size }}
+          GRAD_ACCUM: ${{ inputs.gradient_accumulation_steps }}
+          MIXED_PRECISION: ${{ inputs.mixed_precision }}
           CONTEXT_LENGTH: ${{ inputs.context_length }}
           D_MODEL: ${{ inputs.d_model }}
           LAYERS: ${{ inputs.layers }}
@@ -188,6 +208,8 @@ jobs:
             --corpus "$CORPUS_PATH" \
             --steps "$STEPS" \
             --batch-size "$BATCH_SIZE" \
+            --gradient-accumulation-steps "$GRAD_ACCUM" \
+            --mixed-precision "$MIXED_PRECISION" \
             --context-length "$CONTEXT_LENGTH" \
             --d-model "$D_MODEL" \
             --layers "$LAYERS" \
