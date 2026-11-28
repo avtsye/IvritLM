@@ -114,6 +114,13 @@
           <form id="pretrain-form">
             <div class="two-fields"><div><label for="module-id">מזהה מודול</label><input id="module-id" type="text" value="default" pattern="default|[a-z0-9][a-z0-9-]{1,39}" maxlength="40" required></div><div><label for="module-name">שם המודול</label><input id="module-name" type="text" value="IvritLM" maxlength="80" required></div></div>
             <div class="field-note">בחר default להמשך המודל הקיים, או מזהה חדש באנגלית קטנה כדי ליצור מודל עצמאי עם checkpoint ותיקיית Drive נפרדים.</div>
+            <div class="two-fields">
+              <div><label for="module-context">אורך הקשר</label><input id="module-context" type="number" min="32" max="512" value="128" required></div>
+              <div><label for="module-width">רוחב המודל</label><input id="module-width" type="number" min="32" max="256" value="128" required></div>
+              <div><label for="module-layers">שכבות</label><input id="module-layers" type="number" min="1" max="8" value="4" required></div>
+              <div><label for="module-heads">ראשים</label><input id="module-heads" type="number" min="1" max="16" value="4" required></div>
+            </div>
+            <div class="field-note">הגדרות שמרניות להרצה על CPU. הרוחב חייב להתחלק במספר הראשים. כדי לשנות ארכיטקטורה, צור מזהה מודול חדש.</div>
             <label for="corpus-path">נתיב לקובץ TXT במאגר (לא חובה)</label><input id="corpus-path" type="text" placeholder="ריק = הקורפוס האחרון ב־Drive">
             <div class="field-note">אם השארת ריק, ישוחזר הקורפוס האחרון שנשמר ב־Google Drive.</div>
             <div class="two-fields"><div><label for="training-steps">צעדי אימון</label><input id="training-steps" type="number" min="1" max="1000" value="100" required></div><div><label for="batch-size">Batch size</label><input id="batch-size" type="number" min="1" max="16" value="4" required></div></div>
