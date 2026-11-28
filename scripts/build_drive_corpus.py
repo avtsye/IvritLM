@@ -72,7 +72,10 @@ def walk(session, parent_id, parent_path=""):
         name = item.get("name", "")
         path = f"{parent_path}/{name}".lstrip("/")
         if item.get("mimeType") == FOLDER_MIME:
-            if name not in SKIP_FOLDER_NAMES:
+            version_parts = name.split(".")
+            is_version_folder = len(version_parts) == 3 and all(part.isdigit() for part in version_parts)
+            is_model_folder = name.startswith("module-") or is_version_folder
+            if name not in SKIP_FOLDER_NAMES and not is_model_folder:
                 yield from walk(session, item["id"], path)
         elif name not in SKIP_FILE_NAMES and not (name.startswith("latest") and name.endswith(".json")) and not (name.startswith("manifest-") and name.endswith(".json")):
             yield item, path
