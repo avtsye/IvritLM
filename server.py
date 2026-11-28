@@ -203,12 +203,15 @@ def dispatch():
         if len(events) >= DISPATCH_LIMIT:
             return jsonify({"error": "הגעת למכסת ההפעלות הזמנית. אפשר לנסות שוב בעוד כחצי שעה."}), 429
 
-    active, active_error = github(
-        f"/repos/{OWNER}/{REPO}/actions/runs?status=queued,in_progress&per_page=100"
-    )
-    if active_error:
-        return jsonify(active_error[1]), active_error[0]
-    if any(run.get("status") in ("queued", "in_progress") for run in active.get("workflow_runs", [])):
+    active_runs = []
+    for run_status in ("queued", "in_progress"):
+        active, active_error = github(
+            f"/repos/{OWNER}/{REPO}/actions/runs?status={run_status}&per_page=100"
+        )
+        if active_error:
+            return jsonify(active_error[1]), active_error[0]
+        active_runs.extend(active.get("workflow_runs", []))
+    if active_runs:
         return jsonify({"error": "כבר מתבצעת או ממתינה ריצה במאגר. יש להמתין לסיומה לפני הפעלה נוספת."}), 409
 
     _, error = github(
