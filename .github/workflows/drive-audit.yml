@@ -1,0 +1,56 @@
+name: IvritLM - Drive corpus audit
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ivritlm-drive-audit
+  cancel-in-progress: false
+
+jobs:
+  audit:
+    runs-on: ubuntu-latest
+    timeout-minutes: 120
+    env:
+      PYTHONPATH: .
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - name: Install Drive and extraction dependencies
+        run: |
+          python -m pip install --disable-pip-version-check -r requirements-intake.txt -r requirements-model.txt -r requirements-drive.txt
+      - name: Verify Drive configuration
+        env:
+          DRIVE_CLIENT_ID: ${{ secrets.DRIVE_CLIENT_ID }}
+          DRIVE_CLIENT_SECRET: ${{ secrets.DRIVE_CLIENT_SECRET }}
+          DRIVE_REFRESH_TOKEN: ${{ secrets.DRIVE_REFRESH_TOKEN }}
+          DRIVE_FOLDER_ID: ${{ secrets.DRIVE_FOLDER_ID }}
+        run: |
+          python - <<'PY'
+          import os
+          keys = ("DRIVE_CLIENT_ID", "DRIVE_CLIENT_SECRET", "DRIVE_REFRESH_TOKEN", "DRIVE_FOLDER_ID")
+          missing = [key for key in keys if not os.environ.get(key)]
+          if missing:
+              raise SystemExit("Missing Drive secrets: " + ", ".join(missing))
+          PY
+      - name: Scan complete Drive folder and build report
+        env:
+          DRIVE_CLIENT_ID: ${{ secrets.DRIVE_CLIENT_ID }}
+          DRIVE_CLIENT_SECRET: ${{ secrets.DRIVE_CLIENT_SECRET }}
+          DRIVE_REFRESH_TOKEN: ${{ secrets.DRIVE_REFRESH_TOKEN }}
+          DRIVE_FOLDER_ID: ${{ secrets.DRIVE_FOLDER_ID }}
+        run: python scripts/build_drive_corpus.py
+      - name: Upload corpus audit report
+        uses: actions/upload-artifact@v4
+        with:
+          name: ivritlm-drive-audit-${{ github.run_id }}
+          path: |
+            artifacts/pretraining/corpus.txt
+            artifacts/pretraining/corpus-manifest.json
+          if-no-files-found: error
+          retention-days: 14
