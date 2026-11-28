@@ -4,7 +4,6 @@
   const SOURCE_WORKFLOW = "train.yml", PRETRAIN_WORKFLOW = "pretrain.yml";
   const API = "https://ivritlm-admin-t6om.onrender.com/api";
   const $ = (id) => document.getElementById(id);
-  let adminKey = "";
   $("corpus-approved").checked = false;
   $("chat-data-approved").checked = false;
   const form = $("train-form"), submit = $("submit-btn"), message = $("form-message"), runs = $("runs");
@@ -40,7 +39,7 @@
     }
   }
   function headers() {
-    return {"Content-Type":"application/json","X-Admin-Key":adminKey};
+    return {"Content-Type":"application/json"};
   }
   function validateSource(raw, kind) {
     let u;
@@ -109,12 +108,6 @@
     }
   }
   async function loadRuns() {
-    adminKey = $("admin-key").value;
-    if (!adminKey) {
-      runs.textContent = "יש להזין סיסמת ניהול כדי לקרוא את היסטוריית הריצות.";
-      runs.className = "empty";
-      return;
-    }
     runs.textContent = "טוען ריצות…";
     runs.className = "empty";
     try {
@@ -127,23 +120,13 @@
     }
   }
 
-  $("clear-key").addEventListener("click", () => {
-    adminKey = "";
-    $("admin-key").value = "";
-    runs.textContent = "סיסמת הניהול נוקתה מהזיכרון.";
-    runs.className = "empty";
-    say("החיבור נותק.");
-    sayPretrain("החיבור נותק.");
-  });
   $("refresh-runs").addEventListener("click", async () => { await checkHealth(); await loadRuns(); });
   const secondaryRefresh = $("refresh-runs-secondary");
   if (secondaryRefresh) secondaryRefresh.addEventListener("click", loadRuns);
-  $("admin-key").addEventListener("change", loadRuns);
-  $("admin-key").addEventListener("keydown", event => { if (event.key === "Enter") loadRuns(); });
   checkHealth();
   setInterval(() => {
     if (document.visibilityState === "visible") checkHealth();
-    if (document.visibilityState === "visible" && $("admin-key").value) loadRuns();
+    if (document.visibilityState === "visible") loadRuns();
   }, 20000);
 
   const textForm = $("text-form");
@@ -180,8 +163,6 @@
   textForm.addEventListener("submit", async event => {
     event.preventDefault();
     sayText("");
-    adminKey = $("admin-key").value;
-    if (!adminKey) { sayText("יש להזין תחילה סיסמת ניהול.", true); return; }
     const content = textArea.value.trim();
     if (content.length < 100) { sayText("יש להזין לפחות 100 תווים.", true); return; }
     if (content.length > 40000) { sayText("מגבלת ההזנה היא 40,000 תווים לריצה.", true); return; }
@@ -208,8 +189,6 @@
   form.addEventListener("submit", async event => {
     event.preventDefault();
     say("");
-    adminKey = $("admin-key").value;
-    if (!adminKey) { say("יש להזין סיסמת ניהול.", true); return; }
     let source;
     try { source = validateSource($("source-url").value.trim(), $("source-kind").value); }
     catch (e) { say(e.message, true); return; }
@@ -242,8 +221,6 @@
   chatForm.addEventListener("submit", async event => {
     event.preventDefault();
     sayChat("");
-    adminKey = $("admin-key").value;
-    if (!adminKey) { sayChat("יש להזין תחילה סיסמת ניהול.", true); return; }
     const raw = $("chat-jsonl").value.trim();
     if (!$("chat-data-approved").checked) { sayChat("יש לאשר שיש לך הרשאה להשתמש בדוגמאות השיחה לאימון.", true); return; }
     if (!raw || raw.length > 60000) { sayChat("יש להזין נתוני JSONL עד 60,000 תווים.", true); return; }
@@ -288,8 +265,6 @@
   pretrainForm.addEventListener("submit", async event => {
     event.preventDefault();
     sayPretrain("");
-    adminKey = $("admin-key").value;
-    if (!adminKey) { sayPretrain("יש להזין תחילה סיסמת ניהול.", true); return; }
     const corpusPath = $("corpus-path").value.trim();
     if (!$("corpus-approved").checked) {
       sayPretrain("יש לאשר שבדקת את זכויות המקור ואת תוכן הקורפוס.", true); return;
