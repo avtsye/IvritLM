@@ -26,14 +26,17 @@
       const data = await response.json();
       if (!data.configured) {
         status.textContent = "שרת זמין · נדרשת הגדרה ב־Render";
-        status.className = "pill warning";
+        status.className = "service-pill warning";
+        $("stat-service").textContent = "נדרשת הגדרה";
       } else {
         status.textContent = "שרת הניהול מחובר";
-        status.className = "pill connected";
+        status.className = "service-pill connected";
+        $("stat-service").textContent = "מחובר";
       }
     } catch {
       status.textContent = "שרת הניהול אינו זמין כרגע";
-      status.className = "pill offline";
+      status.className = "service-pill offline";
+      $("stat-service").textContent = "לא זמין";
     }
   }
   function headers() {
@@ -70,6 +73,14 @@
   }
   function render(items) {
     runs.replaceChildren();
+    $("stat-runs").textContent = String(items.length);
+    $("stat-active").textContent = String(items.filter(item => ["queued","in_progress","requested","waiting"].includes(item.status)).length);
+    const validated = items.some(item => item.name && /smoke/i.test(item.name) && item.conclusion === "success");
+    $("stat-model").textContent = validated ? "Smoke Test עבר" : "טרם אומת";
+    $("model-validation-state").textContent = validated
+      ? "נמצאה ריצת Smoke Test מוצלחת בהיסטוריה האחרונה. יש לבדוק שהיא שייכת לגרסת הקוד והמודל העדכנית לפני שימוש." 
+      : "לא נמצאה ריצת Smoke Test מוצלחת בהיסטוריה האחרונה. אין עדיין הוכחה עדכנית לטעינת מודל ולהרצת יצירת טקסט.";
+    $("activity-summary").textContent = items.length ? "הוצגו " + items.length + " ריצות אחרונות." : "לא נמצאו ריצות במאגר.";
     if (!items.length) {
       const p = document.createElement("p");
       p.className = "empty";
@@ -124,7 +135,9 @@
     say("החיבור נותק.");
     sayPretrain("החיבור נותק.");
   });
-  $("refresh-runs").addEventListener("click", loadRuns);
+  $("refresh-runs").addEventListener("click", async () => { await checkHealth(); await loadRuns(); });
+  const secondaryRefresh = $("refresh-runs-secondary");
+  if (secondaryRefresh) secondaryRefresh.addEventListener("click", loadRuns);
   $("admin-key").addEventListener("change", loadRuns);
   checkHealth();
   setInterval(() => {
