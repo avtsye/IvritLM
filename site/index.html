@@ -3,10 +3,10 @@
 <body>
 <header class="top"><a class="brand" href="./"><b>א</b><span><strong>IvritLM</strong><small>Hebrew Language Model</small></span></a><nav><a class="active" href="./">ניהול אימונים</a><a href="https://github.com/avtsye/IvritLM" target="_blank" rel="noreferrer">המאגר ↗</a><a href="https://github.com/avtsye/IvritLM/actions" target="_blank" rel="noreferrer">ריצות Actions ↗</a><a href="https://github.com/avtsye/IvritLM/blob/main/docs/TRAINING.he.md">עברית</a><a href="https://github.com/avtsye/IvritLM/blob/main/docs/TRAINING.md">English</a></nav></header>
 <main class="wrap">
-<section class="intro"><div><p class="eyebrow">TRAINING CONTROL CENTER</p><h1>ניהול אימונים</h1><p>הוספת טקסטים וקישורים, בניית קורפוס עברי, אימון מתמשך וניהול תוצרי המודל — במקום אחד.</p></div><span class="pill">● סביבת פיתוח</span></section>
+<section class="intro"><div><p class="eyebrow">TRAINING CONTROL CENTER</p><h1>ניהול אימונים</h1><p>הוספת טקסטים וקישורים, בניית קורפוס עברי, אימון מתמשך וניהול תוצרי המודל — במקום אחד.</p></div><span class="pill" id="service-status" role="status">בודק חיבור לשרת…</span></section>
 <section class="notice"><b>סביבת עבודה אחידה: נתונים ← קורפוס ← אימון ← מודל</b><p>אפשר להזין טקסט ישירות, להעלות קובץ טקסט או לסרוק אתר ציבורי. החומר עובר ניקוי ובדיקת עברית, נשמר כמועמד לקורפוס ב־Google Drive, ורק לאחר בדיקת זכויות ותוכן ואישור מפורש אפשר להפעיל אימון. בדיקת זכויות ותוכן מתבצעת לפני האימון; כל התהליך והיסטוריית הריצות מרוכזים בדף זה.</p></section>
 <section class="panel quick-guide">
-<div class="head"><div><p class="eyebrow">QUICK START / מדריך מהיר</p><h2>מתחילים בארבע פעולות</h2></div><small>מדריך</small></div>
+<div class="head"><div><p class="eyebrow">QUICK START / מדריך מהיר</p><h2>הגדרה ראשונית והפעלה</h2></div><small>מדריך</small></div>
 <ol>
 <li><b>מחברים את Google Drive פעם אחת:</b> מריצים <code>python scripts/google_drive_auth.py</code> ובוחרים בחלון את קובץ ה-OAuth מסוג Desktop app.</li>
 <li><b>מגדירים ארבעה GitHub Secrets:</b> מעתיקים את DRIVE_CLIENT_ID, DRIVE_CLIENT_SECRET, DRIVE_REFRESH_TOKEN ו-DRIVE_FOLDER_ID למסך Secrets של המאגר.</li>
@@ -24,7 +24,7 @@
 <div class="check"><input id="license-ack" type="checkbox" required><label for="license-ack">בדקתי שיש לי הרשאה להשתמש בתוכן למטרת אימון, ושהוא אינו פרטי או חסוי.</label></div>
 <div class="check"><input id="public-ack" type="checkbox" required><label for="public-ack">המקור ציבורי ואינו דורש התחברות, עוגיות או מפתח גישה.</label></div>
 <button id="submit-btn" type="submit"><span>סריקה ושמירת קורפוס לבדיקה</span><b>←</b></button><p id="form-message" role="status"></p></form></section>
-<aside class="panel"><div class="head"><div><p class="eyebrow">02 / CONNECTION</p><h2>חיבור ל־GitHub</h2></div><small>02</small></div>
+<aside class="panel"><div class="head"><div><p class="eyebrow">02 / CONNECTION</p><h2>חיבור לשרת הניהול</h2></div><small>02</small></div>
 <p class="copy">החיבור ל־GitHub מתבצע דרך שרת מאובטח. אסימון GitHub נשמר ב־Render כמשתנה סודי ואינו נשלח לדפדפן. כאן מזינים רק את סיסמת הניהול שהוגדרה ב־Render.</p>
 <label for="admin-key">סיסמת ניהול</label><input id="admin-key" type="password" placeholder="סיסמת הניהול שלך" autocomplete="current-password" spellcheck="false">
 <p class="hint">הסיסמה משמשת לאימות מול שרת הניהול בלבד. היא אינה אסימון GitHub. אפשר לנתק את החיבור ולנקות אותה מהזיכרון.</p>
