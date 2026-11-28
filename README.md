@@ -20,7 +20,7 @@
 
 ## Dashboard and workflow operation
 
-Open the [Raw.githack dashboard](https://raw.githack.com/avtsye/IvritLM/main/site/index.html). The dashboard is a static page and cannot securely trigger GitHub Actions by itself without a backend or a user credential. To avoid an external server and avoid exposing a token, select an operation in the dashboard; it opens the matching workflow in GitHub Actions. Complete the workflow inputs there and press **Run workflow**. Workflow history is displayed in the dashboard.
+Open the [Raw.githack dashboard](https://raw.githack.com/avtsye/IvritLM/main/site/index.html). The dashboard remains a static Raw.githack page and uses a least-privilege GitHub App Device Flow for direct operations. Configure an app with Actions read/write and Contents read, install it only on this repository, enable Device Flow, and enter its public Client ID in the dashboard. The dashboard dispatches workflows, displays job steps, downloads logs and artifacts, and can cancel or retry runs. The short-lived access token exists only in page memory and is never persisted. Only the allowlisted GitHub account avtsye can use the control panel. See the Hebrew GitHub App setup guide at docs/GITHUB_APP_SETUP.he.md.
 
 The four Google Drive values remain stored as GitHub repository Actions secrets. No `GH_TOKEN`, `ADMIN_KEY`, or Render environment is required.
 
