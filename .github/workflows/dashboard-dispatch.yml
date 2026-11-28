@@ -20,7 +20,7 @@ jobs:
           script: |
             const issue = context.payload.issue;
             const body = issue.body || "";
-            const match = body.match(/<!-- IVRITLM_DASHBOARD_REQUEST\\s*([\\s\\S]*?)\\s*-->/);
+            const match = body.match(/<!-- IVRITLM_DASHBOARD_REQUEST\s*([\s\\S]*?)\s*-->/);
             if (!match) {
               core.info("Issue is not a dashboard workflow request; nothing to dispatch.");
               return;
@@ -36,7 +36,7 @@ jobs:
             const workflows = {
               "train.yml": {
                 required: ["source_url", "source_kind", "license_ack"],
-                validate: p => /^https:\\/\\//i.test(p.source_url) &&
+                validate: p => /^https:\/\//i.test(p.source_url) &&
                   ["github", "web"].includes(p.source_kind) && p.license_ack === "yes"
               },
               "ingest-text.yml": {
@@ -45,16 +45,16 @@ jobs:
                   p.text_content.trim().length > 0 && p.text_content.length <= 1800 && p.license_ack === "yes"
               },
               "pretrain.yml": {
-                required: ["corpus_path", "data_approved", "steps", "batch_size", "gradient_accumulation_steps", "mixed_precision", "module_id", "module_name", "context_length", "d_model", "layers", "heads"],
+                required: ["data_approved", "steps", "batch_size", "gradient_accumulation_steps", "mixed_precision", "module_id", "module_name", "context_length", "d_model", "layers", "heads"],
                 validate: p => p.data_approved === "yes" &&
-                  /^\\d+$/.test(p.steps) && Number(p.steps) >= 1 && Number(p.steps) <= 1000 &&
-                  /^\\d+$/.test(p.batch_size) && Number(p.batch_size) >= 1 && Number(p.batch_size) <= 16 &&
-                  /^\\d+$/.test(p.gradient_accumulation_steps) && Number(p.gradient_accumulation_steps) >= 1 && Number(p.gradient_accumulation_steps) <= 128 &&
+                  /^\d+$/.test(p.steps) && Number(p.steps) >= 1 && Number(p.steps) <= 1000 &&
+                  /^\d+$/.test(p.batch_size) && Number(p.batch_size) >= 1 && Number(p.batch_size) <= 16 &&
+                  /^\d+$/.test(p.gradient_accumulation_steps) && Number(p.gradient_accumulation_steps) >= 1 && Number(p.gradient_accumulation_steps) <= 128 &&
                   ["auto", "no", "bf16"].includes(p.mixed_precision) &&
-                  /^\\d+$/.test(p.context_length) && Number(p.context_length) >= 32 && Number(p.context_length) <= 512 &&
-                  /^\\d+$/.test(p.d_model) && Number(p.d_model) >= 32 && Number(p.d_model) <= 256 &&
-                  /^\\d+$/.test(p.layers) && Number(p.layers) >= 1 && Number(p.layers) <= 8 &&
-                  /^\\d+$/.test(p.heads) && Number(p.heads) >= 1 && Number(p.heads) <= 16 &&
+                  /^\d+$/.test(p.context_length) && Number(p.context_length) >= 32 && Number(p.context_length) <= 512 &&
+                  /^\d+$/.test(p.d_model) && Number(p.d_model) >= 32 && Number(p.d_model) <= 256 &&
+                  /^\d+$/.test(p.layers) && Number(p.layers) >= 1 && Number(p.layers) <= 8 &&
+                  /^\d+$/.test(p.heads) && Number(p.heads) >= 1 && Number(p.heads) <= 16 &&
                   Number(p.d_model) % Number(p.heads) === 0 &&
                   /^[a-zA-Z0-9_-]{1,40}$/.test(p.module_id) && p.module_name.length <= 80 &&
                   (!p.corpus_path || (p.corpus_path.endsWith(".txt") && !p.corpus_path.includes("..") && !p.corpus_path.startsWith("/")))
@@ -63,14 +63,14 @@ jobs:
                 required: ["chat_jsonl", "steps", "batch_size", "module_id", "module_name", "data_approved"],
                 validate: p => typeof p.chat_jsonl === "string" && p.chat_jsonl.trim().length > 0 &&
                   p.chat_jsonl.length <= 1800 && p.data_approved === "yes" &&
-                  /^\\d+$/.test(p.steps) && Number(p.steps) >= 1 && Number(p.steps) <= 1000 &&
-                  /^\\d+$/.test(p.batch_size) && Number(p.batch_size) >= 1 && Number(p.batch_size) <= 16 &&
+                  /^\d+$/.test(p.steps) && Number(p.steps) >= 1 && Number(p.steps) <= 1000 &&
+                  /^\d+$/.test(p.batch_size) && Number(p.batch_size) >= 1 && Number(p.batch_size) <= 16 &&
                   /^[a-zA-Z0-9_-]{1,40}$/.test(p.module_id) && p.module_name.length <= 80
               },
               "evaluate.yml": { required: [], validate: p => Object.keys(p).length === 0 },
               "experiments.yml": {
                 required: ["data_approved", "steps", "max_preset"],
-                validate: p => p.data_approved === "yes" && /^\\d+$/.test(p.steps) &&
+                validate: p => p.data_approved === "yes" && /^\d+$/.test(p.steps) &&
                   Number(p.steps) >= 1 && Number(p.steps) <= 100 &&
                   ["tiny", "small", "medium"].includes(p.max_preset)
               },
