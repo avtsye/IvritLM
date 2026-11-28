@@ -100,12 +100,19 @@ def validate_dispatch(workflow, inputs):
         return "בקשת Workflow לא תקינה."
     schemas = {
         "train.yml": {"source_url", "source_kind", "license_ack"},
-        "pretrain.yml": {"corpus_path", "data_approved", "steps", "batch_size"},
+        "pretrain.yml": {"corpus_path", "data_approved", "steps", "batch_size", "module_id", "module_name"},
         "ingest-text.yml": {"text_content", "license_ack"},
-        "chat-tuning.yml": {"chat_jsonl", "steps", "batch_size", "data_approved"},
+        "chat-tuning.yml": {"chat_jsonl", "steps", "batch_size", "data_approved", "module_id", "module_name"},
     }
     if set(inputs) != schemas[workflow]:
         return "שדות הבקשה אינם תואמים לתהליך שנבחר."
+    if workflow in ("pretrain.yml", "chat-tuning.yml"):
+        module_id, module_name = inputs["module_id"], inputs["module_name"]
+        if (not isinstance(module_id, str) or
+                (module_id != "default" and not re.fullmatch(r"[a-z0-9][a-z0-9-]{1,39}", module_id))):
+            return "מזהה מודול חייב להיות default או slug באנגלית קטנה באורך 2–40 תווים."
+        if not isinstance(module_name, str) or not module_name.strip() or len(module_name.strip()) > 80:
+            return "שם המודול חייב להכיל 1–80 תווים."
     if workflow == "train.yml":
         url, kind = inputs["source_url"], inputs["source_kind"]
         if inputs["license_ack"] != "yes" or kind not in ("github", "web") or not valid_public_https_url(url):
