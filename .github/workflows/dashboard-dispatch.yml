@@ -1,0 +1,122 @@
+name: IvritLM - Dispatch approved dashboard request
+
+on:
+  issues:
+    types: [opened]
+
+permissions:
+  actions: write
+  issues: write
+  contents: read
+
+jobs:
+  dispatch:
+    if: github.actor == 'avtsye'
+    runs-on: ubuntu-latest
+    steps:
+      - name: Validate request and dispatch selected workflow
+        uses: actions/github-script@v7
+        with:
+          script: |
+            const issue = context.payload.issue;
+            const body = issue.body || "";
+            const match = body.match(/<!-- IVRITLM_DASHBOARD_REQUEST\\s*([\\s\\S]*?)\\s*-->/);
+            if (!match) {
+              core.info("Issue is not a dashboard workflow request; nothing to dispatch.");
+              return;
+            }
+
+            let request;
+            try {
+              request = JSON.parse(match[1]);
+            } catch {
+              throw new Error("Dashboard request payload is not valid JSON.");
+            }
+
+            const workflows = {
+              "train.yml": {
+                required: ["source_url", "source_kind", "license_ack"],
+                validate: p => /^https:\\/\\//i.test(p.source_url) &&
+                  ["github", "web"].includes(p.source_kind) && p.license_ack === "yes"
+              },
+              "ingest-text.yml": {
+                required: ["text_content", "license_ack"],
+                validate: p => typeof p.text_content === "string" &&
+                  p.text_content.trim().length > 0 && p.text_content.length <= 1800 && p.license_ack === "yes"
+              },
+              "pretrain.yml": {
+                required: ["corpus_path", "data_approved", "steps", "batch_size", "gradient_accumulation_steps", "mixed_precision", "module_id", "module_name", "context_length", "d_model", "layers", "heads"],
+                validate: p => p.data_approved === "yes" &&
+                  /^\\d+$/.test(p.steps) && Number(p.steps) >= 1 && Number(p.steps) <= 1000 &&
+                  /^\\d+$/.test(p.batch_size) && Number(p.batch_size) >= 1 && Number(p.batch_size) <= 16 &&
+                  /^\\d+$/.test(p.gradient_accumulation_steps) && Number(p.gradient_accumulation_steps) >= 1 && Number(p.gradient_accumulation_steps) <= 128 &&
+                  ["auto", "no", "bf16"].includes(p.mixed_precision) &&
+                  /^\\d+$/.test(p.context_length) && Number(p.context_length) >= 32 && Number(p.context_length) <= 512 &&
+                  /^\\d+$/.test(p.d_model) && Number(p.d_model) >= 32 && Number(p.d_model) <= 256 &&
+                  /^\\d+$/.test(p.layers) && Number(p.layers) >= 1 && Number(p.layers) <= 8 &&
+                  /^\\d+$/.test(p.heads) && Number(p.heads) >= 1 && Number(p.heads) <= 16 &&
+                  Number(p.d_model) % Number(p.heads) === 0 &&
+                  /^[a-zA-Z0-9_-]{1,40}$/.test(p.module_id) && p.module_name.length <= 80 &&
+                  (!p.corpus_path || (p.corpus_path.endsWith(".txt") && !p.corpus_path.includes("..") && !p.corpus_path.startsWith("/")))
+              },
+              "chat-tuning.yml": {
+                required: ["chat_jsonl", "steps", "batch_size", "module_id", "module_name", "data_approved"],
+                validate: p => typeof p.chat_jsonl === "string" && p.chat_jsonl.trim().length > 0 &&
+                  p.chat_jsonl.length <= 1800 && p.data_approved === "yes" &&
+                  /^\\d+$/.test(p.steps) && Number(p.steps) >= 1 && Number(p.steps) <= 1000 &&
+                  /^\\d+$/.test(p.batch_size) && Number(p.batch_size) >= 1 && Number(p.batch_size) <= 16 &&
+                  /^[a-zA-Z0-9_-]{1,40}$/.test(p.module_id) && p.module_name.length <= 80
+              },
+              "evaluate.yml": { required: [], validate: p => Object.keys(p).length === 0 },
+              "experiments.yml": {
+                required: ["data_approved", "steps", "max_preset"],
+                validate: p => p.data_approved === "yes" && /^\\d+$/.test(p.steps) &&
+                  Number(p.steps) >= 1 && Number(p.steps) <= 100 &&
+                  ["tiny", "small", "medium"].includes(p.max_preset)
+              },
+              "drive-audit.yml": { required: [], validate: p => Object.keys(p).length === 0 }
+            };
+
+            if (!request || request.version !== 1 || !workflows[request.workflow]) {
+              throw new Error("Unknown dashboard workflow request.");
+            }
+            if (request.requested_by !== "avtsye") {
+              throw new Error("Request owner marker is invalid.");
+            }
+            const config = workflows[request.workflow];
+            const inputs = request.inputs || {};
+            const allowed = new Set(config.required);
+            if (Object.keys(inputs).some(key => !allowed.has(key)) ||
+                config.required.some(key => !(key in inputs) || typeof inputs[key] !== "string" || inputs[key].length > 60000)) {
+              throw new Error("Workflow inputs do not match the approved input schema.");
+            }
+            if (!config.validate(inputs)) {
+              throw new Error("Workflow inputs failed validation; no run was started.");
+            }
+
+            await github.rest.actions.createWorkflowDispatch({
+              owner: context.repo.owner,
+              repo: context.repo.repo,
+              workflow_id: request.workflow,
+              ref: "main",
+              inputs
+            });
+
+            await github.rest.issues.createComment({
+              owner: context.repo.owner,
+              repo: context.repo.repo,
+              issue_number: issue.number,
+              body: `הבקשה אושרה ונשלחה ל־GitHub Actions: **${request.workflow}**. ניתן לעקוב אחר הריצה בדף [Actions](https://github.com/${context.repo.owner}/${context.repo.repo}/actions).`
+            });
+
+      - name: Close invalid dashboard request from repository owner
+        if: failure()
+        uses: actions/github-script@v7
+        with:
+          script: |
+            await github.rest.issues.createComment({
+              owner: context.repo.owner,
+              repo: context.repo.repo,
+              issue_number: context.issue.number,
+              body: "לא הופעלה ריצה: הבקשה לא עברה את בדיקות התקינות. יש לחזור לאתר הניהול ולשלוח טופס תקין."
+            });
