@@ -78,7 +78,7 @@
           <form id="train-form">
             <label for="source-url">כתובת המקור</label><input id="source-url" type="url" placeholder="https://example.org או https://github.com/owner/repository" required>
             <label for="source-kind">סוג המקור</label><select id="source-kind"><option value="auto">זיהוי אוטומטי</option><option value="github">מאגר GitHub ציבורי</option><option value="web">אתר אינטרנט ציבורי</option></select>
-            <div class="field-note">באתר: עד 500 עמודים ובעומק 5, בכפוף ל־robots.txt ולמגבלות סריקה. אין להזין מקור שדורש התחברות.</div>
+            <div class="field-note">באתר ובמפת האתר: עד 25,000 עמודים ובעומק 5, בכפוף ל־robots.txt, למגבלת 100 MiB ולמגבלות זמן הסריקה. אין להזין מקור שדורש התחברות.</div>
             <div class="check"><input id="license-ack" type="checkbox" required><label for="license-ack">בדקתי שיש לי הרשאה להשתמש בתוכן למטרת אימון.</label></div>
             <div class="check"><input id="public-ack" type="checkbox" required><label for="public-ack">המקור ציבורי ואינו מכיל מידע פרטי או חסוי.</label></div>
             <button id="submit-btn" class="button button-primary button-full" type="submit"><span>סריקה ושמירת מועמד לקורפוס</span><b>←</b></button><p id="form-message" class="form-message" role="status"></p>
