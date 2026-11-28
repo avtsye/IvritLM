@@ -4,7 +4,7 @@ import torch
 from ivritlm.config import ModelConfig
 from ivritlm.model import IvritLM
 from scripts.export_hf import bytes_to_unicode, export
-from scripts.patch_llama_cpp import patch, PRETOKENIZER_SIGNATURE, GPT2_VOCAB_BLOCK, WRITER_BLOCK
+from scripts.patch_llama_cpp import patch, PRETOKENIZER_SIGNATURE, GPT2_VOCAB_BLOCK, WRITER_BLOCK, PACK_EMPTY_ARRAY_BLOCK
 
 
 def test_gpt2_byte_mapping_is_lossless():
@@ -43,7 +43,7 @@ def test_llama_cpp_patch_is_guarded_and_idempotent(tmp_path):
     )
     writer = tmp_path / "gguf-py" / "gguf" / "gguf_writer.py"
     writer.parent.mkdir(parents=True)
-    writer.write_text(WRITER_BLOCK, encoding="utf-8")
+    writer.write_text(WRITER_BLOCK + PACK_EMPTY_ARRAY_BLOCK, encoding="utf-8")
 
     assert patch(tmp_path) is True
     assert patch(tmp_path) is False
@@ -53,3 +53,4 @@ def test_llama_cpp_patch_is_guarded_and_idempotent(tmp_path):
     writer_source = writer.read_text(encoding="utf-8")
     assert "GGUFValueType.STRING" in writer_source
     assert writer_source.count("Keys.Tokenizer.MERGES") == 1
+    assert "len(val) == 0 and sub_type is None" in writer_source
