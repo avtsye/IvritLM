@@ -174,24 +174,41 @@ def main():
         if not content:
             skipped += 1
             continue
-        normalized = re.sub(r"\s+", " ", content).strip()
-        digest = hashlib.sha256(normalized.encode("utf-8")).hexdigest()
-        if digest in seen:
-            duplicates += 1
-            continue
-        seen.add(digest)
-        records.append({
-            "name": item.get("name", ""),
-            "path": relative_path,
-            "file_id": item["id"],
-            "mime_type": item.get("mimeType", ""),
-            "modified_time": item.get("modifiedTime"),
-            "web_view_link": item.get("webViewLink"),
-            "sha256": digest,
-            "text": content,
-        })
-        accepted += 1
-        total_chars += len(content)
+        documents = [(content, relative_path)]
+        if item.get("name", "").startswith("hebrew-corpus-") and relative_path.startswith("IvritLM Corpora/"):
+            documents = []
+            for part in re.split(r"(?m)(?=^### )", content):
+                part = part.strip()
+                if not part:
+                    continue
+                heading, separator, body = part.partition("\n")
+                if separator and heading.startswith("### "):
+                    documents.append((body.strip(), heading[4:].strip()))
+            if not documents:
+                documents = [(content, relative_path)]
+
+        for document_text, document_path in documents:
+            normalized = re.sub(r"\s+", " ", document_text).strip()
+            if len(normalized) < 40:
+                skipped += 1
+                continue
+            digest = hashlib.sha256(normalized.encode("utf-8")).hexdigest()
+            if digest in seen:
+                duplicates += 1
+                continue
+            seen.add(digest)
+            records.append({
+                "name": document_path.rsplit("/", 1)[-1],
+                "path": document_path,
+                "file_id": item["id"],
+                "mime_type": item.get("mimeType", ""),
+                "modified_time": item.get("modifiedTime"),
+                "web_view_link": item.get("webViewLink"),
+                "sha256": digest,
+                "text": document_text,
+            })
+            accepted += 1
+            total_chars += len(document_text)
 
     if errors:
         preview = "; ".join(str(item["path"]) + ": " + str(item["error"]) for item in errors[:5])
