@@ -89,6 +89,16 @@ def train(corpus_path, output_dir, model_config=None, train_config=None,
 
     model = IvritLM(model_config).to(device)
     optimizer = torch.optim.AdamW(model.parameters(), lr=train_config.learning_rate)
+    precision = train_config.mixed_precision
+    if precision == "auto":
+        precision = "bf16" if device.type == "cuda" and torch.cuda.is_bf16_supported() else ("fp16" if device.type == "cuda" else "no")
+    if precision == "fp16" and device.type != "cuda":
+        raise ValueError("fp16 mixed precision requires CUDA; use auto or bf16 on CPU.")
+    if precision == "bf16" and device.type == "cuda" and not torch.cuda.is_bf16_supported():
+        raise ValueError("This CUDA device does not support bfloat16.")
+    amp_dtype = torch.bfloat16 if precision == "bf16" else torch.float16
+    use_amp = precision in {"bf16", "fp16"}
+    scaler = torch.cuda.amp.GradScaler(enabled=(precision == "fp16"))
     start_step = 0
     history = []
     corpus_hashes = []
@@ -103,6 +113,8 @@ def train(corpus_path, output_dir, model_config=None, train_config=None,
                 raise ValueError("Checkpoint tokenizer is incompatible with this training code.")
             model.load_state_dict(state["model_state_dict"])
             optimizer.load_state_dict(state["optimizer_state_dict"])
+            if state.get("scaler_state_dict") and precision == "fp16":
+                scaler.load_state_dict(state["scaler_state_dict"])
             for group in optimizer.param_groups:
                 group["lr"] = train_config.learning_rate
             start_step = int(state.get("global_step", state.get("step", 0)))
@@ -124,22 +136,36 @@ def train(corpus_path, output_dir, model_config=None, train_config=None,
     started = time.time()
     final_step = start_step + train_config.steps
     model.train()
+    optimizer.zero_grad(set_to_none=True)
     for global_step in range(start_step + 1, final_step + 1):
-        x, y = make_batch(train_tokens, train_config.batch_size, model_config.context_length, device, train_mask)
-        _, loss = model(x, y)
-        optimizer.zero_grad(set_to_none=True)
-        loss.backward()
+        accumulated_loss = 0.0
+        for _micro_step in range(train_config.gradient_accumulation_steps):
+            x, y = make_batch(train_tokens, train_config.batch_size, model_config.context_length, device, train_mask)
+            with torch.autocast(device_type=device.type, dtype=amp_dtype, enabled=use_amp):
+                _, micro_loss = model(x, y)
+                scaled_loss = micro_loss / train_config.gradient_accumulation_steps
+            scaler.scale(scaled_loss).backward()
+            accumulated_loss += float(micro_loss.detach().item())
+        scaler.unscale_(optimizer)
         clip_grad_norm_(model.parameters(), 1.0)
-        optimizer.step()
+        scaler.step(optimizer)
+        scaler.update()
+        optimizer.zero_grad(set_to_none=True)
         local_step = global_step - start_step
         if local_step == 1 or local_step % train_config.log_interval == 0 or global_step == final_step:
             model.eval()
             with torch.no_grad():
                 vx, vy = make_batch(val_tokens, min(train_config.batch_size, 4), model_config.context_length, device, val_mask)
-                _, val_loss = model(vx, vy)
+                with torch.autocast(device_type=device.type, dtype=amp_dtype, enabled=use_amp):
+                    _, val_loss = model(vx, vy)
             row = {"global_step": global_step, "run_step": local_step,
-                   "train_loss": float(loss.item()), "validation_loss": float(val_loss.item()),
-                   "elapsed_seconds": round(time.time() - started, 2)}
+                   "train_loss": accumulated_loss / train_config.gradient_accumulation_steps,
+                   "validation_loss": float(val_loss.item()),
+                   "validation_perplexity": float(torch.exp(val_loss.float().clamp(max=20)).item()),
+                   "elapsed_seconds": round(time.time() - started, 2),
+                   "tokens_per_second_estimate": round(local_step * train_config.batch_size * model_config.context_length * train_config.gradient_accumulation_steps / max(time.time() - started, 1e-6), 2),
+                   "mixed_precision": precision,
+                   "gradient_accumulation_steps": train_config.gradient_accumulation_steps}
             history.append(row)
             print(json.dumps(row))
             model.train()
@@ -150,6 +176,7 @@ def train(corpus_path, output_dir, model_config=None, train_config=None,
     checkpoint = {
         "model_state_dict": model.state_dict(),
         "optimizer_state_dict": optimizer.state_dict(),
+        "scaler_state_dict": scaler.state_dict(),
         "global_step": final_step,
         "step": final_step,
         "model_config": model_config.to_dict(),
@@ -174,6 +201,8 @@ def train(corpus_path, output_dir, model_config=None, train_config=None,
         "final_validation_loss": history[-1]["validation_loss"],
         "elapsed_seconds": round(time.time() - started, 2),
         "device": str(device),
+        "mixed_precision": precision,
+        "gradient_accumulation_steps": train_config.gradient_accumulation_steps,
         "corpus_characters": len(text),
         "corpus_sha256": corpus_hash,
         "corpora_seen": len(corpus_hashes),
