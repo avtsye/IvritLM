@@ -15,7 +15,8 @@
 - **Admin dashboard:** static files are served through raw.githack. The dashboard reads public workflow history from GitHub and opens GitHub Actions workflow pages for manual execution. It includes source intake, full-Drive pretraining, training precision controls, evaluation and experiment entry points. There is no Render server and no GitHub token in browser code.
 - **Independent language modules:** the dashboard can create isolated modules by ID. Each module has its own checkpoint, GGUF, model configuration, and Drive registry manifest; `default` continues the original IvritLM checkpoint.
 - **GGUF:** exports through a GPT-2-compatible bridge and the pinned llama.cpp converter. A valid GGUF header alone is not runtime proof; the complete workflow must load and run inference before publishing.
-- **Evaluation:** every pretraining run calculates next-byte loss and perplexity on an untouched final 5% holdout and stores the report beside the model version. A reproducible Tiny/Small/Medium experiment workflow compares model sizes on the same Drive corpus. This is not yet a comprehensive Hebrew language or conversational benchmark.\n- **Compute:** GitHub-hosted CPU is suitable only for tiny experiments. Real pretraining needs a substantially larger approved corpus and suitable compute.
+- **Evaluation:** every pretraining run calculates next-byte loss and perplexity on an untouched final 5% holdout and stores the report beside the model version. A reproducible Tiny/Small/Medium experiment workflow compares model sizes on the same Drive corpus. This is not yet a comprehensive Hebrew language or conversational benchmark.
+- **Compute:** GitHub-hosted CPU is suitable only for tiny experiments. Real pretraining needs a substantially larger approved corpus and suitable compute.
 
 ## Dashboard and workflow operation
 
