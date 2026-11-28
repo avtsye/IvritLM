@@ -5,7 +5,6 @@ import server
 
 def client(monkeypatch):
     monkeypatch.setattr(server, "GH_TOKEN", "test-github-token")
-    server._dispatch_events.clear()
     return server.app.test_client()
 
 
