@@ -4,7 +4,7 @@ on:
   workflow_dispatch:
     inputs:
       corpus_path:
-        description: Optional repository TXT path; leave empty to use the latest corpus saved in Drive
+        description: Optional extra repository TXT file; all supported text files in Google Drive are always included
         required: false
         default: ""
         type: string
@@ -155,14 +155,17 @@ jobs:
           DRIVE_FOLDER_ID: ${{ secrets.DRIVE_FOLDER_ID }}
         run: python scripts/drive_storage.py download-checkpoint
 
-      - name: Restore latest corpus from Google Drive when no path was supplied
-        if: ${{ inputs.corpus_path == '' }}
+      - name: Scan every supported text document in Google Drive and build a deduplicated corpus
         env:
           DRIVE_CLIENT_ID: ${{ secrets.DRIVE_CLIENT_ID }}
           DRIVE_CLIENT_SECRET: ${{ secrets.DRIVE_CLIENT_SECRET }}
           DRIVE_REFRESH_TOKEN: ${{ secrets.DRIVE_REFRESH_TOKEN }}
           DRIVE_FOLDER_ID: ${{ secrets.DRIVE_FOLDER_ID }}
-        run: python scripts/drive_storage.py download-corpus
+          CORPUS_PATH: ${{ inputs.corpus_path }}
+        run: |
+          ARGS=()
+          if [ -n "$CORPUS_PATH" ]; then ARGS+=(--append-path "$CORPUS_PATH"); fi
+          python scripts/build_drive_corpus.py "${ARGS[@]}"
 
       - name: Continue training from previous weights and optimizer state
         env:
@@ -174,7 +177,7 @@ jobs:
           LAYERS: ${{ inputs.layers }}
           HEADS: ${{ inputs.heads }}
         run: |
-          if [ -z "$CORPUS_PATH" ]; then CORPUS_PATH="artifacts/pretraining/corpus.txt"; fi
+          CORPUS_PATH="artifacts/pretraining/corpus.txt"
           RESUME_ARGS=()
           if [ -f artifacts/pretraining/checkpoint.pt ]; then
             RESUME_ARGS=(--resume artifacts/pretraining/checkpoint.pt)
